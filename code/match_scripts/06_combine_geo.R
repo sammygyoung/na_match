@@ -15,27 +15,35 @@ for (beta in param$beta_list) {
   unique_labels = unique(match_tasks$labels)
   matches_by_label <- setNames(vector("list", length(unique_labels)), unique_labels)
 
-  # Loop through all match tasks
+  # Build list of files to read for each label
+  files_by_label <- setNames(vector("list", length(unique_labels)), unique_labels)
+  
   for (i in seq_along(match_tasks$qry_yrs)) {
     qry_yr = match_tasks$qry_yrs[i]
-    univ_yr = match_tasks$univ_yrs[i]
     save_label = match_tasks$labels[i]
     
     filename = glue("{file$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")
     epath = file.path(dir$out_ann_matches, filename)
-
-
-    ##### Appending together the match files for each year
+    
+    # Collect file paths for batch reading
     if (file.exists(epath)) {
-      m_e_y = readRDS(epath)
-      matches_by_label[[save_label]] = rbindlist(
-        list(matches_by_label[[save_label]], m_e_y),
-        use.names = TRUE,
-        fill      = TRUE
-      )
-      rm(m_e_y)
+      files_by_label[[save_label]] = c(files_by_label[[save_label]], epath)
     } else {
       cat(glue("Match file missing {filename}"), "\n")
+    }
+  }
+  
+  # Batch read and combine files for each label
+  for (save_label in names(files_by_label)) {
+    file_list <- files_by_label[[save_label]]
+    
+    if (length(file_list) > 0) {
+      # Read all files at once and combine
+      matches_by_label[[save_label]] <- rbindlist(
+        lapply(file_list, readRDS),
+        use.names = TRUE,
+        fill = TRUE
+      )
     }
   }
 

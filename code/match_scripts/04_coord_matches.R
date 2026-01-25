@@ -62,7 +62,7 @@ cat(glue("After validation: {length(match_tasks$qry_yrs)} valid tasks for state 
 #######################################################################
 
 # Variables to pass to the parallel workers
-keep_vars_st <- c(keep_vars, "st", "match_tasks")
+keep_vars_st <- c(keep_vars, "st", "match_tasks", "set_cores")
 
 #### Process each valid task in parallel
 foreach(i = seq_along(match_tasks$qry_yrs),
@@ -75,7 +75,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
   save_label  <- match_tasks$labels[i]
   
   # Create individual log file for this task - only separately logging when running in parallel
-  if (param$numCores > 1) {
+  if (set_cores > 1) {
     task_log_file <- file.path(dir$out_logs, glue("task_{st}_{qry_yr}{save_label}_{i}.txt"))
     sink(file = task_log_file, split = FALSE)
   }
@@ -123,7 +123,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
 
 
   # Closing the log file when running in parallel
-  if (param$numCores > 1)  sink()
+  if (set_cores > 1)  sink()
 }
 
 
@@ -132,7 +132,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
 #######################################################################
 # Combine the task logs from the different parallel tasks together - if running in parallel
 #######################################################################
-if (param$numCores > 1) {
+if (set_cores > 1) {
 
   ##### Combine all task logs into a single file
   combined_log_file <- file.path(dir$out_logs, glue("match_{st}.txt"))

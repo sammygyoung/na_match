@@ -2,7 +2,7 @@
 # Calculating the IDF
   # State specific -> separate calculations for each state
   # All states -> one IDF saved for all states
-  # SY NOTE: DO WE ONLY WANT UNIQUE NAMES FOR CONSTRUCTING THE IDF? 
+  # Note: Uses unique names only to correctly calculate document frequency (each name counted once)
 #######################################################################
 
 

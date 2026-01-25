@@ -5,7 +5,7 @@
   # geo_dist():
        # calculates the geographic distance between the coordinates. Only runs on the pairs of names that 
        # pass the name filter.
-  # soft_TFIDF_pre(): 
+  # soft_tfidf_dist(): 
        # calculates the soft TF-IDF distances between the query and universe names. Only runs on name pairs 
        # that pass the name filter and are within the geographic distance threshold.
 

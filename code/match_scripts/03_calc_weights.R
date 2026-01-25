@@ -64,13 +64,17 @@ unique_weights <- function(word_dt, idf_dt, orig_names) {
   result <- dt_freq[, .(weight_names = list(word), weights = list(weight)), by = row]
 
   # Ensure that every row (from 1 to n) is represented, even if it had no valid words.
-    # Merging back on the cleaned names
     # The cleaned names will differ from the weight_names for names with duplicate words
-
-  all_rows <- data.table(row = seq_len(n_row), cleaned_name = orig_names)
-  result <- merge(all_rows, result, by = "row", all.x = TRUE)
-  result[, row := NULL]
-
+  
+  # Initialize output with all rows
+  output <- data.table(cleaned_name = orig_names, weight_names = vector("list", n_row), weights = vector("list", n_row))
+  
+  # Fill in the computed weights for rows that had valid words
+  if (nrow(result) > 0) {
+    output[result$row, `:=`(weight_names = result$weight_names, weights = result$weights)]
+  }
+  
+  output
 }
 
 

@@ -145,9 +145,13 @@ if (qry_valid && univ_valid) {
   # Generating matches for all beta values
   #######################################################################
 
-  # Identify additional variables to preserve (excluding required ones, match_state, and user-specified ID)
-  normal_vars <- c("cleaned_name", "weight_names", "weights", param$qry_id, "year", "match_name", "match_state", "match_lat", "match_lon", "rlat", "rlon")
-  additional_vars <- setdiff(names(qry_dt), normal_vars)
+  # Identify additional variables to preserve (excluding required processing columns and user-specified IDs)
+  # This is more flexible than hardcoding the list of normal variables
+  required_cols <- c("cleaned_name", "weight_names", "weights", "year", "match_name", "match_lat", "match_lon", "rlat", "rlon")
+  additional_vars <- setdiff(names(qry_dt), c(required_cols, param$qry_id))
+  
+  # Remove match_state if it exists, as it's typically not needed in additional vars
+  additional_vars <- setdiff(additional_vars, "match_state")
 
   t0 <- Sys.time()
   ##### Generate matches for all beta values
