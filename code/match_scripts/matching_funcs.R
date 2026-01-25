@@ -337,7 +337,8 @@ get_top_matches <- function(
   d_max,
   beta,
   gamma,
-  n_matches
+  n_matches,
+  univ_yr
 ) {
   
   ##### Preliminaries 

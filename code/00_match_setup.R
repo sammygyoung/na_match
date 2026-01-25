@@ -1,6 +1,13 @@
 #######################################################################
 # Main setup file for name & address matching
 # Loads configuration, sets up environment, and runs matching pipeline
+# 
+# Usage:
+#   Rscript 00_match_setup.R [config_file_name]
+#   
+# Arguments:
+#   config_file_name: Name of config file in code/configs/ (optional)
+#   If provided, should not include the .R extension.
 #######################################################################
 
 
@@ -44,8 +51,27 @@ rm(new_packages)
 #######################################################################
 # Load Matching Configuration File
   # Input matching files + matching parameters
+  # The name of the configuration file can be passed as a command line argument or 
+  # defined directly. When passed as a command line argument, don't include .R. 
 #######################################################################
-source(file.path(here(), "code", "configs", "match_cont_ulp.R"))
+# Get config file from command line argument, or use default
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) > 0) {
+  config_file <- paste0(args[1], ".R")
+} else {
+  config_file <- "match_cont_ulp.R"
+}
+
+# Construct full path and source config
+config_path <- file.path(here(), "code", "configs", config_file)
+
+# Verify config file exists
+if (!file.exists(config_path)) {
+  stop(glue("Config file not found: {config_path}"))
+}
+
+cat(glue("Loading configuration from: {config_file}"), "\n\n")
+source(config_path)
 
 
 

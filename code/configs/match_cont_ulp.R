@@ -34,7 +34,7 @@ dir$out <- file.path(dir$rootp, "data", "output")
 
 # Output name - changing the name -> new set of output directories
 # All subdirectories will be created under this base output directory
-dir$out_name <- "20260125_test_match_v2"
+dir$out_name <- "20260125_test_match_v3"
 
 
 ##### Programs to run

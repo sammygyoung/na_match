@@ -110,7 +110,7 @@ if (qry_valid && univ_valid) {
     rm(filtered_names)
     skip_mat <- !is.na(geo_dists) & geo_dists != 0
     skip_mat <- as(skip_mat, "RsparseMatrix")
-  match_step_times$geo_dist <- Sys.time() - t0
+    match_step_times$geo_dist <- Sys.time() - t0
 
 
   # -------------------------------------
@@ -146,7 +146,7 @@ if (qry_valid && univ_valid) {
   #######################################################################
 
   # Identify additional variables to preserve (excluding required ones, match_state, and user-specified ID)
-  normal_vars <- c("cleaned_name", "weight_names", "weights", "match_id_cont", "year", "match_name", "match_state", "match_lat", "match_lon", "rlat", "rlon")
+  normal_vars <- c("cleaned_name", "weight_names", "weights", param$qry_id, "year", "match_name", "match_state", "match_lat", "match_lon", "rlat", "rlon")
   additional_vars <- setdiff(names(qry_dt), normal_vars)
 
   t0 <- Sys.time()
@@ -165,7 +165,8 @@ if (qry_valid && univ_valid) {
       d_max          = param$d_max,
       beta           = beta,
       gamma          = param$gamma,
-      n_matches      = param$n_matches
+      n_matches      = param$n_matches,
+      univ_yr        = univ_yr
     )
 
     saveRDS(top_matches_qry, file.path(dir$out_ann_matches, glue("{file$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")))
