@@ -1,8 +1,10 @@
 #######################################################################
 # File that sets parameters/paths/names for the N&A matching
-# Universe = DIME name files
-# Query = Contract name files
+# Universe = ULPs
+# Query = Contracts
 #######################################################################
+
+
 
 
 #######################################################################
@@ -14,14 +16,15 @@ rm(list = ls())
 
 ##### Loading packages
 packages_vector <- c(
-  "fastmatch", 
+  "fastmatch",
   "stringr",
-  "stringdist", 
-  "Matrix", 
-  "foreach", 
-  "doParallel", 
+  "stringdist",
+  "Matrix",
+  "foreach",
+  "doParallel",
   "data.table",
-  "glue"
+  "glue",
+  "here"
 )
 
 # Install missing packages
@@ -37,42 +40,57 @@ lapply(packages_vector, library, character.only = TRUE)
 rm(new_packages)
 
 
+
+
 #######################################################################
 # Directories
+  # data/
+  # ├── input/
+  # │   ├── query/
+  # │   └── univ/
+  # └── output/
+  #     └── {out_name}/
+  #         ├── intermediate/
+  #         │   ├── weights/
+  #         │   ├── name_geo_dists/
+  #         │   └── ann_matches/
+  #         ├── logs/
+  #         └── matches/
 #######################################################################
-
-# Create directory list
 dir <- list()
-
-dir$rootp = "/home/sgyoung/unions"
+dir$rootp <- here()
 
 
 ##### Input Data Directories
-dir$data = glue("{dir$rootp}/data/intermediate")
+dir$data <- file.path(dir$rootp, "data", "input")
 
 # File paths where the raw universe and query files for matching are located
-dir$univ_path = glue("{dir$data}/matching_input/dime/name_match/")
-dir$qry_path  = glue("{dir$data}/matching_input/contracts/")
+dir$in_univ <- file.path(dir$data, "univ")
+dir$in_query  <- file.path(dir$data, "query")
 
 
 ##### Output directories
 # Output name - changing the name -> new set of output directories
-dir$out_name = "20250826_dime_name"
+dir$out_name <- "20260125_test_match"
 
-# Intermediate files
-dir$out_int      = glue("/scratch/sgyoung/scratch_unions/intermediate/match_output/{dir$out_name}")
-dir$weights_out  = glue("{dir$out_int}/weights")        # Directory to save the IDF and weight files
-dir$soft_geo_out = glue("{dir$out_int}/name_geo_dists") # Directory to save the name and geographic distance matrices
-dir$ann_matches  = glue("{dir$out_int}/ann_matches")    # Directory to save the annual top matches
+# Base output directory: data/output/{out_name}/
+dir$out_base <- file.path(dir$rootp, "data", "output", dir$out_name)
 
-# Final matches + logs
-dir$out_final   = glue("{dir$data}/matching_output/{dir$out_name}")
-dir$matches_out = glue("{dir$out_final}/matches")
-dir$logs        = glue("{dir$out_final}/logs")
+# Main subdirectories under output/{out_name}/
+dir$out_intermediate <- file.path(dir$out_base, "intermediate")
+dir$out_logs         <- file.path(dir$out_base, "logs")
+dir$out_matches      <- file.path(dir$out_base, "matches")
+
+# Intermediate subdirectories (under intermediate/)
+dir$out_weights      <- file.path(dir$out_intermediate, "weights")        # IDF and weight files
+dir$out_soft_geo     <- file.path(dir$out_intermediate, "name_geo_dists") # Name and geographic distance matrices
+dir$out_ann_matches  <- file.path(dir$out_intermediate, "ann_matches")    # Annual top matches
 
 
 ##### Programs to run
-dir$prog = glue("{dir$rootp}/programs/04_matching/match_scripts")
+dir$prog <- file.path(dir$rootp, "code", "match_scripts")
+
+
 
 
 #######################################################################
@@ -84,21 +102,23 @@ file <- list()
 
 # Input universe files
   # Files are of the form univ_nameYYYY.csv
-file$univ_name = "06_dime_forMatching_"
+file$univ_name = "ulps_"
 
 # Input query files
   # One file stores all the query data
-file$qry_file = "03_contracts_name_ForMatching"
+file$qry_file = "contracts_2002_to_2003"
 
 # Names for the output files nameST_YYYY_betaBETA
-file$dists         = "name_geo_dists_" # Name and geographic distance matrices for each year
+file$dists         = "name_geo_dists_"     # Name and geographic distance matrices for each year
 file$top_match_ann = "top_matches_annual_" # Annual top matches
-file$final_matches = "top_matches_all_" # All matches for a state pooled together
+file$final_matches = "top_matches_all_"    # All matches for a state pooled together
 
 # File names of the different weight types
 file$idf          = "idf_"
 file$qry_weights  = "qry_weights_"
 file$univ_weights = "univ_weights_"
+
+
 
 
 #######################################################################
@@ -110,7 +130,7 @@ param <- list()
 
 
 ##### The list of states to match can be set in two ways:
-  # 1. By command line arguments when running the script
+  # 1. By command line arguments passed from the shell script
   # 2. By manually setting the list of states in the script
 
 # Get command line arguments
@@ -126,11 +146,7 @@ if (length(args) > 0) {
 } else {
 
   # Use manually set list of states
-  param$st_list <- c("AL", "AK", "AZ", "AR", "CO", "CT", "DE", "FL", "GA", "HI", 
-                "ID", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MN", 
-                "MS", "MO", "MT", "NE", "NV", "NH", "NM", "NC", "ND", "OK", 
-                "OR", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", 
-                "WV", "WI", "WY", "CA", "NY", "PA", "OH", "IL", "NJ", "MI", "DC")
+  param$st_list <- list("MD")
 
   print(glue("\n\n", "Using default state list: { paste(param$st_list, collapse = ', ')}"))
 
@@ -139,17 +155,17 @@ if (length(args) > 0) {
 ##### Number of leading and lagged years to include in the match 
   # i.e. c(-1, 0, 1) matches contracts with a lag, the contemporaneous period and a lead
   # WARNING: The weight_yr_st and weight_yr_end parameters need to be set to include the full range of years in the universe files implied by the lags and leads. For example, if you want to match 2000 data to five years of leading and lagged data, you need to set weight_yr_st to 1995 and weight_yr_end to 2005.
-param$lags_leads <- c(-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5)
+param$lags_leads <- c(-1, 0, 1)
 
 # Years from the query file to match
-param$match_yr_st  = 1983
-param$match_yr_end = 2019
+param$match_yr_st  = 2002
+param$match_yr_end = 2003
 
 
 # Years to build the name dictionary for from the universe files
   # See the above comment about harmonizing this range with the lags and leads
-param$weight_yr_st  = 1980
-param$weight_yr_end = 2024
+param$weight_yr_st  = 2000
+param$weight_yr_end = 2005
 
 
 ##### Using all data or just the state-specific data to generate the weights
@@ -172,19 +188,18 @@ param$common_word = 1
     # d_max = distance maximum - larger distances don't enter the weighted average
     # beta = relative weight placed on geographic distance versus string distance
     # gamma = concavity of the distance function. More concave -> punishes small differences matter more
-
 param$theta     = .9
-param$jw_p      = .1
+param$jw_p      = .15
 param$s_min     = .75
 param$d_max     = 100
-param$beta_list = c(.2) 
-param$gamma     = 1
+param$beta_list = c(.3) 
+param$gamma     = .5
 
 # number of matches to save
 param$n_matches = 3
 
 # Name of the ID variable in the universe of potential matches 
-param$univ_id = "match_id_fec"
+param$univ_id = "match_id_ulp"
 
 # Name of the ID variable in the query dataset
 param$qry_id = "match_id_cont"
@@ -193,7 +208,9 @@ param$qry_id = "match_id_cont"
   # Option 1: set to 'all' to use all available cores
   # Option 2: set to a specific number of cores
     # Setting numCores to 1 will run the code sequentially -> easier to debug
-param$numCores = 'all'
+param$numCores = "all"
+
+
 
 
 #######################################################################
@@ -219,11 +236,11 @@ options(warn = 1)
 run_flags <- list()
 
 # flags for running different parts of the code
-run_flags$calc_IDF      = 0
-run_flags$calc_weights  = 0
-run_flags$run_matches   = 0
+run_flags$calc_IDF      = 1
+run_flags$calc_weights  = 1
+run_flags$run_matches   = 1
 run_flags$merge_matches = 1
 
 
 ##### Running the matching programs
-source(glue("{dir$prog}/01_run_all.R"))
+source(file.path(dir$prog, "01_run_all.R"))

@@ -5,15 +5,15 @@
 
 ##### Creating output directories if they are missing
 new_dirs <- c(
-  dir$out_int,
-  dir$out_final,
-  dir$weights_out,
-  dir$matches_out,
-  dir$ann_matches,
-  dir$soft_geo_out,
-  dir$logs
+  dir$out_base,
+  dir$out_intermediate,
+  dir$out_logs,
+  dir$out_matches,
+  dir$out_weights,
+  dir$out_soft_geo,
+  dir$out_ann_matches
 )
-lapply(new_dirs, dir.create, showWarnings = FALSE)
+lapply(new_dirs, dir.create, showWarnings = FALSE, recursive = TRUE)
 rm(new_dirs)
 
 
@@ -21,17 +21,17 @@ rm(new_dirs)
 prog <- list()
 
 # Main program files
-prog$run_all = glue("{dir$prog}/01_run_all.R")
-prog$calc_IDF = glue("{dir$prog}/02_calc_IDF.R")
-prog$calc_weights = glue("{dir$prog}/03_calc_weights.R")
-prog$coord_matches = glue("{dir$prog}/04_coord_matches.R")
-prog$gen_dist = glue("{dir$prog}/05_gen_nameAdd_dists.R")
-prog$comb_geo = glue("{dir$prog}/06_combine_geo.R")
+prog$run_all       <- file.path(dir$prog, "01_run_all.R")
+prog$calc_IDF      <- file.path(dir$prog, "02_calc_IDF.R")
+prog$calc_weights  <- file.path(dir$prog, "03_calc_weights.R")
+prog$coord_matches <- file.path(dir$prog, "04_coord_matches.R")
+prog$gen_dist      <- file.path(dir$prog, "05_gen_nameAdd_dists.R")
+prog$comb_geo      <- file.path(dir$prog, "06_combine_geo.R")
 
 # Supporting program files
-prog$import_funcs = glue("{dir$prog}/clean_import_funcs.R")
-prog$match_funcs = glue("{dir$prog}/matching_funcs.R")
-prog$helper_funcs = glue("{dir$prog}/helper_funcs.R")
+prog$import_funcs  <- file.path(dir$prog, "clean_import_funcs.R")
+prog$match_funcs   <- file.path(dir$prog, "matching_funcs.R")
+prog$helper_funcs  <- file.path(dir$prog, "helper_funcs.R")
 
 # Importing the common functions used across programs
 source(prog$import_funcs)
@@ -48,7 +48,7 @@ while (sink.number() > 0) {
   sink()
 }
 
-log_file <- glue("{dir$logs}/01_run_all_{format(Sys.time(), '%Y%m%d_%H%M%S')}.log")
+log_file <- file.path(dir$out_logs, glue("01_run_all_{format(Sys.time(), '%Y%m%d_%H%M%S')}.log"))
 sink(file = log_file, split = TRUE)
 
 # Printing information to identify the shell-file parameters

@@ -100,9 +100,9 @@ univ_names <- gen_sep_names(
 
 ##### Overall versus state-specific IDF
 if (param$state_weights == 1) {
-    idf_file <- glue("{dir$weights_out}/{file$idf}{st}.rds")
+    idf_file <- file.path(dir$out_weights, glue("{file$idf}{st}.rds"))
 } else {
-    idf_file <- glue("{dir$weights_out}/{file$idf}all.rds")
+    idf_file <- file.path(dir$out_weights, glue("{file$idf}all.rds"))
 }
 idf_list <- readRDS(idf_file)
 
@@ -113,12 +113,12 @@ qry_weights <- unique_weights(
     idf_list, 
     qry_names$all_names)
 
-saveRDS(qry_weights, glue("{dir$weights_out}/{file$qry_weights}{st}.rds"))
+saveRDS(qry_weights, file.path(dir$out_weights, glue("{file$qry_weights}{st}.rds")))
 cat(glue("Query Weights Generated for state: {st}"), "\n")
 rm(qry_weights, qry_names)
 
 ##### Universe weights
 univ_weights <- unique_weights(univ_names$all_names_sep, idf_list, univ_names$all_names)
-saveRDS(univ_weights, glue("{dir$weights_out}/{file$univ_weights}{st}.rds"))
+saveRDS(univ_weights, file.path(dir$out_weights, glue("{file$univ_weights}{st}.rds")))
 cat(glue("Universe Weights Generated for state: {st}"), "\n")
 rm(univ_weights, univ_names)
