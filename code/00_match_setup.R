@@ -1,0 +1,263 @@
+#######################################################################
+# Main setup file for name & address matching
+# Loads configuration, sets up environment, and runs matching pipeline
+#######################################################################
+
+
+
+
+#######################################################################
+# Packages
+#######################################################################
+# Clear any existing data
+rm(list = ls())
+
+
+##### Loading packages
+packages_vector <- c(
+  "fastmatch",
+  "stringr",
+  "stringdist",
+  "Matrix",
+  "foreach",
+  "doParallel",
+  "data.table",
+  "glue",
+  "here"
+)
+
+# Install missing packages
+new_packages <- packages_vector[
+                !(packages_vector %in% installed.packages()[, "Package"])]
+
+if (length(new_packages)) {
+  install.packages(new_packages, repos = "http://cran.us.r-project.org")
+}
+
+# Load all packages
+lapply(packages_vector, library, character.only = TRUE)
+rm(new_packages)
+
+
+
+
+#######################################################################
+# Load Matching Configuration File
+  # Input matching files + matching parameters
+#######################################################################
+source(file.path(here(), "code", "configs", "match_cont_ulp.R"))
+
+
+
+
+#######################################################################
+# Setup Output Directory Structure
+# data/output/
+# └── {out_name}/                       
+#     ├── intermediate/                 # Intermediate processing files
+#     │   ├── weights/                  # IDF and weight files
+#     │   ├── name_geo_dists/           # Name and geographic distance matrices
+#     │   └── ann_matches/              # Annual top matches
+#     ├── logs/                         # Log files from matching runs
+#     └── matches/                      # Final match results
+#######################################################################
+
+# Base output directory: data/output/{out_name}/
+dir$out_base <- file.path(dir$out, dir$out_name)
+
+# Main subdirectories under output/{out_name}/
+dir$out_intermediate <- file.path(dir$out_base, "intermediate")
+dir$out_logs         <- file.path(dir$out_base, "logs")
+dir$out_matches      <- file.path(dir$out_base, "matches")
+
+# Intermediate subdirectories (under intermediate/)
+dir$out_weights      <- file.path(dir$out_intermediate, "weights")        # IDF and weight files
+dir$out_soft_geo     <- file.path(dir$out_intermediate, "name_geo_dists") # Name and geographic distance matrices
+dir$out_ann_matches  <- file.path(dir$out_intermediate, "ann_matches")    # Annual top matches
+
+
+##### Creating output directories if they are missing
+new_dirs <- c(
+  dir$out_base,
+  dir$out_intermediate,
+  dir$out_logs,
+  dir$out_matches,
+  dir$out_weights,
+  dir$out_soft_geo,
+  dir$out_ann_matches
+)
+lapply(new_dirs, dir.create, showWarnings = FALSE, recursive = TRUE)
+rm(new_dirs)
+
+
+
+
+#######################################################################
+# Output File Name Patterns
+#######################################################################
+
+# Names for the output files nameST_YYYY_betaBETA
+file$dists         = "name_geo_dists_"     # Name and geographic distance matrices for each year
+file$top_match_ann = "top_matches_annual_" # Annual top matches
+file$final_matches = "top_matches_all_"    # All matches for a state pooled together
+
+# File names of the different weight types
+file$idf          = "idf_"
+file$qry_weights  = "qry_weights_"
+file$univ_weights = "univ_weights_"
+
+
+
+
+#######################################################################
+# Setup Matching Scripts
+#######################################################################
+
+##### Listing the different scripts to run
+prog <- list()
+
+# Main program files
+prog$run_all       <- file.path(dir$prog, "01_run_all.R")
+prog$calc_IDF      <- file.path(dir$prog, "02_calc_IDF.R")
+prog$calc_weights  <- file.path(dir$prog, "03_calc_weights.R")
+prog$coord_matches <- file.path(dir$prog, "04_coord_matches.R")
+prog$gen_dist      <- file.path(dir$prog, "05_gen_nameAdd_dists.R")
+prog$comb_geo      <- file.path(dir$prog, "06_combine_geo.R")
+
+# Supporting program files
+prog$import_funcs  <- file.path(dir$prog, "clean_import_funcs.R")
+prog$match_funcs   <- file.path(dir$prog, "matching_funcs.R")
+prog$helper_funcs  <- file.path(dir$prog, "helper_funcs.R")
+
+# Importing the common functions used across programs
+source(prog$import_funcs)
+source(prog$match_funcs)
+source(prog$helper_funcs)
+
+
+
+
+#######################################################################
+# Setup Logging
+#######################################################################
+
+# Clear any existing sink connections before starting
+while (sink.number() > 0) {
+  sink()
+}
+
+log_file <- file.path(dir$out_logs, glue("matching_{format(Sys.time(), '%Y%m%d_%H%M%S')}.log"))
+sink(file = log_file, split = TRUE)
+
+# Printing information to identify the configuration parameters
+cat("======== MATCHING CONFIGURATION ========", "\n")
+cat(glue("Running matching for states: {paste(param$st_list, collapse = ', ')}"), "\n")
+cat(glue("Running matching for years: {param$match_yr_st} to {param$match_yr_end}"), "\n")
+cat(glue("Running matching for leads/lags: {paste(param$lags_leads, collapse = ', ')}"), "\n")
+cat(glue("Output directory: {dir$out_name}"), "\n")
+cat("========================================", "\n\n")
+
+
+
+
+#######################################################################
+# Setup Parallel Processing
+#######################################################################
+
+# Available cores
+avail_cores = strtoi(system("nproc", intern = TRUE))
+cat(glue("Available cores: {avail_cores}"), "\n")
+
+# Setting the number of cores based on param$numCores
+if (param$numCores == "all") {
+  set_cores = avail_cores
+} else {
+  set_cores = param$numCores
+}
+
+# Running the code in parallel if more than one core is requested
+if (set_cores > 1) {
+
+  # Stopping when the requested number of cores exceeds available cores
+  if (set_cores > avail_cores) {
+    stop(glue("Requested {set_cores} cores, but only {avail_cores} are available."), "\n")
+  }
+
+  # Creating a cluster with the requested number of cores
+  cl = makeCluster(set_cores)
+  registerDoParallel(cl)
+  cat(glue("Requested cores: {set_cores}"), "\n\n")
+
+} else {
+  registerDoSEQ()
+  cl = NULL  # No cluster needed
+  cat("Requested cores: 1 (sequential processing)\n\n")
+}
+
+
+
+
+#######################################################################
+# Debugging Options
+#######################################################################
+
+# Error Options 
+# options(error = browser)
+# options(error = recover)
+options(error = NULL)
+
+# Warning options
+  # 0 - Print warnings at the end
+  # 1 - Print warnings immediately
+  # 2 - treat warnings as errors
+options(warn = 1)
+
+
+
+
+#######################################################################
+# Run Flags
+#######################################################################
+
+run_flags <- list()
+
+# Flags for running different parts of the code
+run_flags$calc_IDF      = 1
+run_flags$calc_weights  = 1
+run_flags$run_matches   = 1
+run_flags$merge_matches = 1
+
+
+
+
+#######################################################################
+# Initialize Tracking Variables
+#######################################################################
+
+##### List to track the run-time of each step
+t0 <- Sys.time()
+step_times <- list()
+
+##### List of variables to keep for each loop
+keep_vars = ""
+keep_vars = ls()
+
+
+##### Printing the contents of the configuration in the log
+cat("Configuration parameters:", "\n")
+for (nm in names(param)) {
+  cat(glue("{nm}: {param[[nm]]}"), "\n")
+}
+cat("\n")
+for (nm in names(dir)) {
+  cat(glue("{nm}: {dir[[nm]]}"), "\n")
+}
+cat("\n\n")
+
+
+
+
+#######################################################################
+# Running the Matching Programs
+#######################################################################
+source(prog$run_all)
