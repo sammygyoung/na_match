@@ -1,0 +1,102 @@
+Loading required package: iterators
+Loading required package: parallel
+[[1]]
+[1] "fastmatch" "stats"     "graphics"  "grDevices" "utils"     "datasets" 
+[7] "methods"   "base"     
+
+[[2]]
+[1] "stringr"   "fastmatch" "stats"     "graphics"  "grDevices" "utils"    
+[7] "datasets"  "methods"   "base"     
+
+[[3]]
+ [1] "stringdist" "stringr"    "fastmatch"  "stats"      "graphics"  
+ [6] "grDevices"  "utils"      "datasets"   "methods"    "base"      
+
+[[4]]
+ [1] "Matrix"     "stringdist" "stringr"    "fastmatch"  "stats"     
+ [6] "graphics"   "grDevices"  "utils"      "datasets"   "methods"   
+[11] "base"      
+
+[[5]]
+ [1] "foreach"    "Matrix"     "stringdist" "stringr"    "fastmatch" 
+ [6] "stats"      "graphics"   "grDevices"  "utils"      "datasets"  
+[11] "methods"    "base"      
+
+[[6]]
+ [1] "doParallel" "parallel"   "iterators"  "foreach"    "Matrix"    
+ [6] "stringdist" "stringr"    "fastmatch"  "stats"      "graphics"  
+[11] "grDevices"  "utils"      "datasets"   "methods"    "base"      
+
+[[7]]
+ [1] "data.table" "doParallel" "parallel"   "iterators"  "foreach"   
+ [6] "Matrix"     "stringdist" "stringr"    "fastmatch"  "stats"     
+[11] "graphics"   "grDevices"  "utils"      "datasets"   "methods"   
+[16] "base"      
+
+[[8]]
+ [1] "glue"       "data.table" "doParallel" "parallel"   "iterators" 
+ [6] "foreach"    "Matrix"     "stringdist" "stringr"    "fastmatch" 
+[11] "stats"      "graphics"   "grDevices"  "utils"      "datasets"  
+[16] "methods"    "base"      
+
+Warning messages:
+1: package ‘fastmatch’ was built under R version 4.4.2 
+2: package ‘stringdist’ was built under R version 4.4.2 
+3: package ‘doParallel’ was built under R version 4.4.2 
+
+
+ Using states from command line: AL, AK, AZ, AR, CO, CT, DE, FL, GA, HI, ID, IN, IA, KS, KY, LA, ME, MD, MA, MN, MS, MO, MT, NE, NV, NH, NM, NC, ND, OK, OR, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY, CA, NY, PA, OH, IL, NJ, MI, DC 
+---------------------------- 
+Running matching for states: AL, AK, AZ, AR, CO, CT, DE, FL, GA, HI, ID, IN, IA, KS, KY, LA, ME, MD, MA, MN, MS, MO, MT, NE, NV, NH, NM, NC, ND, OK, OR, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY, CA, NY, PA, OH, IL, NJ, MI, DC 
+Running matching for years: 1983 to 2019 
+Running matching for leads/lags: -3, -2, -1, 0, 1, 2, 3 
+---------------------------- 
+
+Available cores: 8 
+Requested cores: 8 
+
+Shell file parameters: 
+st_list: AL st_list: AK st_list: AZ st_list: AR st_list: CO st_list: CT st_list: DE st_list: FL st_list: GA st_list: HI st_list: ID st_list: IN st_list: IA st_list: KS st_list: KY st_list: LA st_list: ME st_list: MD st_list: MA st_list: MN st_list: MS st_list: MO st_list: MT st_list: NE st_list: NV st_list: NH st_list: NM st_list: NC st_list: ND st_list: OK st_list: OR st_list: RI st_list: SC st_list: SD st_list: TN st_list: TX st_list: UT st_list: VT st_list: VA st_list: WA st_list: WV st_list: WI st_list: WY st_list: CA st_list: NY st_list: PA st_list: OH st_list: IL st_list: NJ st_list: MI st_list: DC 
+lags_leads: -3 lags_leads: -2 lags_leads: -1 lags_leads: 0 lags_leads: 1 lags_leads: 2 lags_leads: 3 
+match_yr_st: 1983 
+match_yr_end: 2019 
+weight_yr_st: 1980 
+weight_yr_end: 2022 
+state_weights: 0 
+common_word: 1 
+theta: 0.9 
+jw_p: 0.15 
+s_min: 0.75 
+d_max: 100 
+beta_list: 0.3 
+gamma: 0.5 
+n_matches: 3 
+univ_id: match_id_fec 
+qry_id: match_id_cont 
+numCores: all 
+
+rootp: /home/sgyoung/unions 
+data: /home/sgyoung/unions/data/intermediate 
+univ_path: /home/sgyoung/unions/data/intermediate/matching_input/dime/emp_match/ 
+qry_path: /home/sgyoung/unions/data/intermediate/matching_input/contracts/ 
+out_name: 20250826_dime_emp 
+out_int: /scratch/sgyoung/scratch_unions/intermediate/match_output/20250826_dime_emp 
+weights_out: /scratch/sgyoung/scratch_unions/intermediate/match_output/20250826_dime_emp/weights 
+soft_geo_out: /scratch/sgyoung/scratch_unions/intermediate/match_output/20250826_dime_emp/name_geo_dists 
+ann_matches: /scratch/sgyoung/scratch_unions/intermediate/match_output/20250826_dime_emp/ann_matches 
+out_final: /home/sgyoung/unions/data/intermediate/matching_output/20250826_dime_emp 
+matches_out: /home/sgyoung/unions/data/intermediate/matching_output/20250826_dime_emp/matches 
+logs: /home/sgyoung/unions/data/intermediate/matching_output/20250826_dime_emp/logs 
+prog: /home/sgyoung/unions/programs/04_matching/match_scripts 
+
+----------------------------
+Starting Overall Match Merges 
+Time: 2025-09-01 20:31:13 
+----------------------------
+
+Warning in e$fun(obj, substitute(ex), parent.frame(), e$data) :
+  already exporting variable(s): keep_vars, prog
+
+======== TIMING SUMMARY ========
+Merge    :   26.4 sec
+================================
