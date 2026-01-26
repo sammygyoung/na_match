@@ -1,7 +1,13 @@
 #######################################################################
 # Main setup file for name & address matching
 # Loads configuration, sets up environment, and runs matching pipeline
-#######################################################################
+# 
+# Usage:
+#   Rscript 00_match_setup.R [config_file_name]
+#   
+# Arguments:
+#   config_file_name: Name of config file in code/configs/ (optional)
+#   If provided, should not include the .R extension.#######################################################################
 
 
 
@@ -44,8 +50,28 @@ rm(new_packages)
 #######################################################################
 # Load Matching Configuration File
   # Input matching files + matching parameters
+  # The name of the configuration file can be passed as a command line argument or 
+  # defined directly. When passed as a command line argument, don't include .R. 
 #######################################################################
-source(file.path(here(), "code", "configs", "match_cont_ulp.R"))
+
+# Get config file from command line argument, or use default
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) > 0) {
+  config_file <- paste0(args[1], ".R")
+} else {
+  config_file <- "match_cont_ulp.R"
+}
+
+# Construct full path and source config
+config_path <- file.path(here(), "code", "configs", config_file)
+
+# Verify config file exists
+if (!file.exists(config_path)) {
+  stop(glue("Config file not found: {config_path}"))
+}
+
+cat(glue("Loading configuration from: {config_file}"), "\n\n")
+source(config_path)
 
 
 
@@ -97,14 +123,14 @@ rm(new_dirs)
 #######################################################################
 
 # Names for the output files nameST_YYYY_betaBETA
-file$dists         = "name_geo_dists_"     # Name and geographic distance matrices for each year
-file$top_match_ann = "top_matches_annual_" # Annual top matches
-file$final_matches = "top_matches_all_"    # All matches for a state pooled together
+file$dists         <- "name_geo_dists_"     # Name and geographic distance matrices for each year
+file$top_match_ann <- "top_matches_annual_" # Annual top matches
+file$final_matches <- "top_matches_all_"    # All matches for a state pooled together
 
 # File names of the different weight types
-file$idf          = "idf_"
-file$qry_weights  = "qry_weights_"
-file$univ_weights = "univ_weights_"
+file$idf          <- "idf_"
+file$qry_weights  <- "qry_weights_"
+file$univ_weights <- "univ_weights_"
 
 
 
@@ -165,14 +191,14 @@ cat("========================================", "\n\n")
 #######################################################################
 
 # Available cores
-avail_cores = strtoi(system("nproc", intern = TRUE))
+avail_cores <- strtoi(system("nproc", intern = TRUE))
 cat(glue("Available cores: {avail_cores}"), "\n")
 
 # Setting the number of cores based on param$numCores
 if (param$numCores == "all") {
-  set_cores = avail_cores
+  set_cores <- avail_cores
 } else {
-  set_cores = param$numCores
+  set_cores <- param$numCores
 }
 
 # Running the code in parallel if more than one core is requested
@@ -184,13 +210,13 @@ if (set_cores > 1) {
   }
 
   # Creating a cluster with the requested number of cores
-  cl = makeCluster(set_cores)
+  cl <- makeCluster(set_cores)
   registerDoParallel(cl)
   cat(glue("Requested cores: {set_cores}"), "\n\n")
 
 } else {
   registerDoSEQ()
-  cl = NULL  # No cluster needed
+  cl <- NULL  # No cluster needed
   cat("Requested cores: 1 (sequential processing)\n\n")
 }
 
@@ -222,10 +248,10 @@ options(warn = 1)
 run_flags <- list()
 
 # Flags for running different parts of the code
-run_flags$calc_IDF      = 1
-run_flags$calc_weights  = 1
-run_flags$run_matches   = 1
-run_flags$merge_matches = 1
+run_flags$calc_IDF      <- 1
+run_flags$calc_weights  <- 1
+run_flags$run_matches   <- 1
+run_flags$merge_matches <- 1
 
 
 
@@ -239,8 +265,8 @@ t0 <- Sys.time()
 step_times <- list()
 
 ##### List of variables to keep for each loop
-keep_vars = ""
-keep_vars = ls()
+keep_vars <- ""
+keep_vars <- ls()
 
 
 ##### Printing the contents of the configuration in the log

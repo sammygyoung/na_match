@@ -7,7 +7,7 @@ library(glue)
 ##### Setup paths #####
 
 # Define directories to compare
-output_dir <- "C:/Users/sgyoung/Dropbox/Documents/Misc/Software/na_match/data/output/20260125_test_match_v2/matches"
+output_dir <- "C:/Users/sgyoung/Dropbox/Documents/Misc/Software/na_match/data/output/20260125_test_match_v3/matches"
 reference_dir <- "C:/Users/sgyoung/Dropbox/Documents/Misc/Software/na_match/data/testing/20260125_matches"
 
 ##### Get file lists #####

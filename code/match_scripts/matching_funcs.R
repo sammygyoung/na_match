@@ -122,7 +122,7 @@ dist_haversine <- function(rlon1, rlat1, rlon2, rlat2) {
   # Takes in two sets of latitude longitudes, and calculate the matrix of distances
   # we can top censor at a value (that also indicates missings)  
   # We have the max be 0 (so that the matrix can be sparse)
-geo_dist = function(
+geo_dist <- function(
   qry_lon, 
   qry_lat, 
   univ_lon, 
@@ -337,7 +337,8 @@ get_top_matches <- function(
   d_max,
   beta,
   gamma,
-  n_matches
+  n_matches,
+  univ_yr
 ) {
   
   ##### Preliminaries 

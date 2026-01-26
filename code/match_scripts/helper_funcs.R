@@ -16,17 +16,17 @@ print_step_message <- function(message, time = Sys.time()) {
 
 
 #----clean_name()----------
-clean_name = function(names_in) {
+clean_name <- function(names_in) {
   # take a vector of strings, apply any relevant cleaning criteria
 
   # drop symbols
-  names_in = str_replace_all(names_in, "[[:punct:]]", "")
+  names_in <- str_replace_all(names_in, "[[:punct:]]", "")
   
   # standardize special characters
-  names_in = iconv(names_in, from = "UTF-8", to = "ASCII//TRANSLIT")
+  names_in <- iconv(names_in, from = "UTF-8", to = "ASCII//TRANSLIT")
 
   # combine multiple spaces
-  names_in = str_replace_all(names_in, "[[:space:]]+", " ")  
+  names_in <- str_replace_all(names_in, "[[:space:]]+", " ")  
 }
 
 
@@ -52,7 +52,7 @@ get_save_label <- function(lag_lead_value) {
   #   labels   - character vector of suffixes (e.g. "_L1", "_F2") based on lag/lead value
 gen_match_tasks <- function(match_yr_st, match_yr_end, lags_leads) {
   
-  match_tasks = list(
+  match_tasks <- list(
     qry_yrs = integer(0),
     univ_yrs = integer(0), 
     labels = character(0)

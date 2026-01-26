@@ -11,13 +11,13 @@
 
 
 ##### Loading the query and universe datasets
-qry_dt = clean_import_qry(st, qry_yr)
-univ_dt = clean_import_univ(st, univ_yr)
+qry_dt <- clean_import_qry(st, qry_yr)
+univ_dt <- clean_import_univ(st, univ_yr)
 
 
 ##### Check if both datasets are valid
-qry_valid = !is.null(qry_dt) && nrow(qry_dt) > 0
-univ_valid = !is.null(univ_dt) && nrow(univ_dt) > 0
+qry_valid <- !is.null(qry_dt) && nrow(qry_dt) > 0
+univ_valid <- !is.null(univ_dt) && nrow(univ_dt) > 0
 
 if (!qry_valid) {
   warning(glue("SKIPPING: No valid query data for year {qry_yr} in state {st}"), "\n")
@@ -119,7 +119,7 @@ if (qry_valid && univ_valid) {
   t0 <- Sys.time()
   cat(glue("Calculating soft TF-IDF distances for {st}, qry_yr={qry_yr}, univ_yr={univ_yr}..."), "\n")  
 
-    tfidf_scores = soft_tfidf_dist(
+    tfidf_scores <- soft_tfidf_dist(
       qry_names    = qry_dt$weight_names,
       qry_weights  = qry_dt$weights,
       univ_names   = univ_dt$weight_names,
@@ -134,7 +134,7 @@ if (qry_valid && univ_valid) {
 
 
   ##### Save intermediate results
-  name_geo_scores = list(
+  name_geo_scores <- list(
     geo_dists = geo_dists,
     tfidf_scores = tfidf_scores
   )
@@ -146,13 +146,13 @@ if (qry_valid && univ_valid) {
   #######################################################################
 
   # Identify additional variables to preserve (excluding required ones, match_state, and user-specified ID)
-  normal_vars <- c("cleaned_name", "weight_names", "weights", "match_id_cont", "year", "match_name", "match_state", "match_lat", "match_lon", "rlat", "rlon")
+  normal_vars <- c("cleaned_name", "weight_names", "weights", param$qry_id, "year", "match_name", "match_state", "match_lat", "match_lon", "rlat", "rlon")
   additional_vars <- setdiff(names(qry_dt), normal_vars)
 
   t0 <- Sys.time()
   ##### Generate matches for all beta values
   for (beta in param$beta_list) {
-    beta_scale = beta * 100
+    beta_scale <- beta * 100
     
     top_matches_qry <- get_top_matches(
       qry_dt         = qry_dt,
@@ -165,7 +165,8 @@ if (qry_valid && univ_valid) {
       d_max          = param$d_max,
       beta           = beta,
       gamma          = param$gamma,
-      n_matches      = param$n_matches
+      n_matches      = param$n_matches,
+      univ_yr        = univ_yr
     )
 
     saveRDS(top_matches_qry, file.path(dir$out_ann_matches, glue("{file$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")))

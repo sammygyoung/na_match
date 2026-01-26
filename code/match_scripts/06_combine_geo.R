@@ -4,7 +4,7 @@
 
 
 #### Generate match tasks for consistent file naming
-match_tasks = gen_match_tasks(param$match_yr_st, param$match_yr_end, param$lags_leads)
+match_tasks <- gen_match_tasks(param$match_yr_st, param$match_yr_end, param$lags_leads)
 
 # looping through the weight placed on distance
 for (beta in param$beta_list) {
@@ -18,13 +18,12 @@ for (beta in param$beta_list) {
 
   # Loop through all match tasks
   for (i in seq_along(match_tasks$qry_yrs)) {
-    qry_yr = match_tasks$qry_yrs[i]
-    univ_yr = match_tasks$univ_yrs[i]
-    save_label = match_tasks$labels[i]
-    
-    filename = glue("{file$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")
-    epath = file.path(dir$out_ann_matches, filename)
+    qry_yr <- match_tasks$qry_yrs[i]
+    univ_yr <- match_tasks$univ_yrs[i]
+    save_label <- match_tasks$labels[i]
 
+    filename <- glue("{file$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")
+    epath <- file.path(dir$out_ann_matches, filename)
 
     ##### Appending together the match files for each year
 

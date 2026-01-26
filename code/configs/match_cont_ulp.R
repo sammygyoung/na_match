@@ -34,7 +34,7 @@ dir$out <- file.path(dir$rootp, "data", "output")
 
 # Output name - changing the name -> new set of output directories
 # All subdirectories will be created under this base output directory
-dir$out_name <- "20260125_test_match_v2"
+dir$out_name <- "20260125_test_match_3"
 
 
 ##### Programs to run
@@ -52,11 +52,11 @@ file <- list()
 
 # Input universe files
   # Files are of the form univ_nameYYYY.csv
-file$univ_name = "ulps_"
+file$univ_name <- "ulps_"
 
 # Input query files
   # One file stores all the query data
-file$qry_file = "contracts_2002_to_2003"
+file$qry_file <- "contracts_2002_to_2003"
 
 
 
@@ -84,26 +84,26 @@ param$lags_leads <- c(-1, 0, 1)
 
 
 # Years from the query file to match
-param$match_yr_st  = 2002
-param$match_yr_end = 2003
+param$match_yr_st  <- 2002
+param$match_yr_end <- 2003
 
 
 # Years to build the name dictionary for from the universe files
   # See the above comment about harmonizing this range with the lags and leads
-param$weight_yr_st  = 2000
-param$weight_yr_end = 2005
+param$weight_yr_st  <- 2000
+param$weight_yr_end <- 2005
 
 
 ##### Using all data or just the state-specific data to generate the weights
     # State-specific weights do a better job at downweighing cities and state names
     # But sometimes there are relatively few observations in a state so the common weights 
     # might yield more precise weights
-param$state_weights = 0
+param$state_weights <- 0
 
 # Requiring two potential names to shares at least one word to be considered a match
   # Substantially reduces the number of potential matches -> faster
   # Generally doesn't find many more matches
-param$common_word = 1
+param$common_word <- 1
 
 
 ##### Matching parameters
@@ -114,24 +114,24 @@ param$common_word = 1
     # d_max = distance maximum - larger distances don't enter the weighted average
     # beta = relative weight placed on geographic distance versus string distance
     # gamma = concavity of the distance function. More concave -> punishes small differences matter more
-param$theta     = .9
-param$jw_p      = .15
-param$s_min     = .75
-param$d_max     = 100
-param$beta_list = c(.3) 
-param$gamma     = .5
+param$theta     <- .9
+param$jw_p      <- .15
+param$s_min     <- .75
+param$d_max     <- 100
+param$beta_list <- c(.3) 
+param$gamma     <- .5
 
 # number of matches to save
-param$n_matches = 3
+param$n_matches <- 3
 
 # Name of the ID variable in the universe of potential matches 
-param$univ_id = "match_id_ulp"
+param$univ_id <- "match_id_ulp"
 
 # Name of the ID variable in the query dataset
-param$qry_id = "match_id_cont"
+param$qry_id <- "match_id_cont"
 
 # Number of cores to use for parallel processing
   # Option 1: set to 'all' to use all available cores
   # Option 2: set to a specific number of cores
     # Setting numCores to 1 will run the code sequentially -> easier to debug
-param$numCores = "all"
+param$numCores <- "all"

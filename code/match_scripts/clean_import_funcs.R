@@ -145,7 +145,7 @@ gen_sep_names <- function(
       function(y) clean_import_univ(state = state, year = y)[, .(cleaned_name)]
     )
   } else {
-    univ_name_list = list()
+    univ_name_list <- list()
   }
 
 
