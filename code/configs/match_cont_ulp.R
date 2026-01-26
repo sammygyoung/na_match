@@ -71,13 +71,17 @@ param <- list()
 
 
 ##### State list to match
-param$st_list <- list("MD")
-
+param$st_list <- list("AL", "AK", "AZ", "AR", "CO", "CT", "DE", "FL", "GA", "HI", 
+            "ID", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MN", 
+            "MS", "MO", "MT", "NE", "NV", "NH", "NM", "NC", "ND", "OK", 
+            "OR", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", 
+            "WV", "WI", "WY", "CA", "NY", "PA", "OH", "IL", "NJ", "MI", "DC")
 
 ##### Number of leading and lagged years to include in the match 
   # i.e. c(-1, 0, 1) matches contracts with a lag, the contemporaneous period and a lead
   # WARNING: The weight_yr_st and weight_yr_end parameters need to be set to include the full range of years in the universe files implied by the lags and leads. For example, if you want to match 2000 data to five years of leading and lagged data, you need to set weight_yr_st to 1995 and weight_yr_end to 2005.
 param$lags_leads <- c(-1, 0, 1)
+
 
 # Years from the query file to match
 param$match_yr_st  = 2002

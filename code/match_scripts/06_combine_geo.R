@@ -9,11 +9,12 @@ match_tasks = gen_match_tasks(param$match_yr_st, param$match_yr_end, param$lags_
 # looping through the weight placed on distance
 for (beta in param$beta_list) {
 
-  beta_scale = beta * 100
+  beta_scale <- as.integer(round(beta * 100))
   
   # Initialize containers for each unique label
-  unique_labels = unique(match_tasks$labels)
+  unique_labels <- unique(match_tasks$labels)
   matches_by_label <- setNames(vector("list", length(unique_labels)), unique_labels)
+  files_by_label <- setNames(vector("list", length(unique_labels)), unique_labels)
 
   # Loop through all match tasks
   for (i in seq_along(match_tasks$qry_yrs)) {
@@ -26,16 +27,27 @@ for (beta in param$beta_list) {
 
 
     ##### Appending together the match files for each year
+
+    # Collecting file paths
     if (file.exists(epath)) {
-      m_e_y = readRDS(epath)
-      matches_by_label[[save_label]] = rbindlist(
-        list(matches_by_label[[save_label]], m_e_y),
-        use.names = TRUE,
-        fill      = TRUE
-      )
-      rm(m_e_y)
+      files_by_label[[save_label]] <- c(files_by_label[[save_label]], epath)    
     } else {
       cat(glue("Match file missing {filename}"), "\n")
+    }
+  }
+
+  # Batch read and combine files for each label
+  for (save_label in names(files_by_label)) {
+    file_list <- files_by_label[[save_label]]
+
+    if (length(file_list) > 0) {
+
+      # Read all files at once and combine
+      matches_by_label[[save_label]] <- rbindlist(
+        lapply(file_list, readRDS),
+        use.names = TRUE,
+        fill = TRUE
+      )
     }
   }
 

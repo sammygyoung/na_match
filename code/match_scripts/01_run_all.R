@@ -50,9 +50,6 @@ if (run_flags$run_matches == 1) {
   for (st in param$st_list) {
     print_step_message(glue("Matching state: {st}"))
 
-    # Redefining the keep variables to include the state
-    keep_vars_st = c(keep_vars, "st")
-
     # Run the coordinated matching for this state
     source(prog$coord_matches, local = TRUE)
 
