@@ -18,7 +18,7 @@ clean_import_qry <- function(state, year) {
   cat(glue("Loading query data for {state} for year {year}"), "\n")  # Loading the input query dataset
 
   # Check if query file exists before attempting to load
-  qry_file_path <- file.path(dir$in_query, glue("{file$qry_file}.csv"))
+  qry_file_path <- file.path(path$in_query, glue("{file_list$qry_file}.csv"))
 
   if (!file.exists(qry_file_path)) {
     warning(glue("The query file for year {year} and state {state} does not exist: {qry_file_path}"))
@@ -72,7 +72,7 @@ clean_import_univ <- function(state, year) {
   }
 
   # Check if universe file exists before attempting to load
-  univ_file_path <- file.path(dir$in_univ, glue("{file$univ_name}{year}.csv"))
+  univ_file_path <- file.path(path$in_univ, glue("{file_list$univ_name}{year}.csv"))
   if (!file.exists(univ_file_path)) {
     warning(glue("The universe file for year {year} and state {state} does not exist: {univ_file_path}"))
 

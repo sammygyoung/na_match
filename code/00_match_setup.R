@@ -89,28 +89,28 @@ source(config_path)
 #######################################################################
 
 # Base output directory: data/output/{out_name}/
-dir$out_base <- file.path(dir$out, dir$out_name)
+path$out_base <- file.path(path$out, path$out_name)
 
 # Main subdirectories under output/{out_name}/
-dir$out_intermediate <- file.path(dir$out_base, "intermediate")
-dir$out_logs         <- file.path(dir$out_base, "logs")
-dir$out_matches      <- file.path(dir$out_base, "matches")
+path$out_intermediate <- file.path(path$out_base, "intermediate")
+path$out_logs         <- file.path(path$out_base, "logs")
+path$out_matches      <- file.path(path$out_base, "matches")
 
 # Intermediate subdirectories (under intermediate/)
-dir$out_weights      <- file.path(dir$out_intermediate, "weights")        # IDF and weight files
-dir$out_soft_geo     <- file.path(dir$out_intermediate, "name_geo_dists") # Name and geographic distance matrices
-dir$out_ann_matches  <- file.path(dir$out_intermediate, "ann_matches")    # Annual top matches
+path$out_weights      <- file.path(path$out_intermediate, "weights")        # IDF and weight files
+path$out_soft_geo     <- file.path(path$out_intermediate, "name_geo_dists") # Name and geographic distance matrices
+path$out_ann_matches  <- file.path(path$out_intermediate, "ann_matches")    # Annual top matches
 
 
 ##### Creating output directories if they are missing
 new_dirs <- c(
-  dir$out_base,
-  dir$out_intermediate,
-  dir$out_logs,
-  dir$out_matches,
-  dir$out_weights,
-  dir$out_soft_geo,
-  dir$out_ann_matches
+  path$out_base,
+  path$out_intermediate,
+  path$out_logs,
+  path$out_matches,
+  path$out_weights,
+  path$out_soft_geo,
+  path$out_ann_matches
 )
 lapply(new_dirs, dir.create, showWarnings = FALSE, recursive = TRUE)
 rm(new_dirs)
@@ -123,14 +123,14 @@ rm(new_dirs)
 #######################################################################
 
 # Names for the output files nameST_YYYY_betaBETA
-file$dists         <- "name_geo_dists_"     # Name and geographic distance matrices for each year
-file$top_match_ann <- "top_matches_annual_" # Annual top matches
-file$final_matches <- "top_matches_all_"    # All matches for a state pooled together
+file_list$dists         <- "name_geo_dists_"     # Name and geographic distance matrices for each year
+file_list$top_match_ann <- "top_matches_annual_" # Annual top matches
+file_list$final_matches <- "top_matches_all_"    # All matches for a state pooled together
 
 # File names of the different weight types
-file$idf          <- "idf_"
-file$qry_weights  <- "qry_weights_"
-file$univ_weights <- "univ_weights_"
+file_list$idf          <- "idf_"
+file_list$qry_weights  <- "qry_weights_"
+file_list$univ_weights <- "univ_weights_"
 
 
 
@@ -143,17 +143,17 @@ file$univ_weights <- "univ_weights_"
 prog <- list()
 
 # Main program files
-prog$run_all       <- file.path(dir$prog, "01_run_all.R")
-prog$calc_IDF      <- file.path(dir$prog, "02_calc_IDF.R")
-prog$calc_weights  <- file.path(dir$prog, "03_calc_weights.R")
-prog$coord_matches <- file.path(dir$prog, "04_coord_matches.R")
-prog$gen_dist      <- file.path(dir$prog, "05_gen_nameAdd_dists.R")
-prog$comb_geo      <- file.path(dir$prog, "06_combine_geo.R")
+prog$run_all       <- file.path(path$prog, "01_run_all.R")
+prog$calc_IDF      <- file.path(path$prog, "02_calc_IDF.R")
+prog$calc_weights  <- file.path(path$prog, "03_calc_weights.R")
+prog$coord_matches <- file.path(path$prog, "04_coord_matches.R")
+prog$gen_dist      <- file.path(path$prog, "05_gen_nameAdd_dists.R")
+prog$comb_geo      <- file.path(path$prog, "06_combine_geo.R")
 
 # Supporting program files
-prog$import_funcs  <- file.path(dir$prog, "clean_import_funcs.R")
-prog$match_funcs   <- file.path(dir$prog, "matching_funcs.R")
-prog$helper_funcs  <- file.path(dir$prog, "helper_funcs.R")
+prog$import_funcs  <- file.path(path$prog, "clean_import_funcs.R")
+prog$match_funcs   <- file.path(path$prog, "matching_funcs.R")
+prog$helper_funcs  <- file.path(path$prog, "helper_funcs.R")
 
 # Importing the common functions used across programs
 source(prog$import_funcs)
@@ -172,7 +172,7 @@ while (sink.number() > 0) {
   sink()
 }
 
-log_file <- file.path(dir$out_logs, glue("matching_{format(Sys.time(), '%Y%m%d_%H%M%S')}.log"))
+log_file <- file.path(path$out_logs, glue("matching_{format(Sys.time(), '%Y%m%d_%H%M%S')}.log"))
 sink(file = log_file, split = TRUE)
 
 # Printing information to identify the configuration parameters
@@ -180,7 +180,7 @@ cat("======== MATCHING CONFIGURATION ========", "\n")
 cat(glue("Running matching for states: {paste(param$st_list, collapse = ', ')}"), "\n")
 cat(glue("Running matching for years: {param$match_yr_st} to {param$match_yr_end}"), "\n")
 cat(glue("Running matching for leads/lags: {paste(param$lags_leads, collapse = ', ')}"), "\n")
-cat(glue("Output directory: {dir$out_name}"), "\n")
+cat(glue("Output directory: {path$out_name}"), "\n")
 cat("========================================", "\n\n")
 
 
@@ -275,8 +275,8 @@ for (nm in names(param)) {
   cat(glue("{nm}: {param[[nm]]}"), "\n")
 }
 cat("\n")
-for (nm in names(dir)) {
-  cat(glue("{nm}: {dir[[nm]]}"), "\n")
+for (nm in names(path)) {
+  cat(glue("{nm}: {path[[nm]]}"), "\n")
 }
 cat("\n\n")
 
