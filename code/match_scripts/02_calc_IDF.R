@@ -70,7 +70,7 @@ load_calc_idf <- function(state) {
   idf_list_all <- gen_idf(all_names_sep)
   setkey(idf_list_all, words_unq)
 
-  saveRDS(idf_list_all, file.path(path$out_weights, glue("{file_list$idf}{state}.rds")))
+  saveRDS(idf_list_all, file.path(path$out_weights, glue("{files$idf}{state}.rds")))
 }
 
 

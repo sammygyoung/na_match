@@ -123,14 +123,14 @@ rm(new_dirs)
 #######################################################################
 
 # Names for the output files nameST_YYYY_betaBETA
-file_list$dists         <- "name_geo_dists_"     # Name and geographic distance matrices for each year
-file_list$top_match_ann <- "top_matches_annual_" # Annual top matches
-file_list$final_matches <- "top_matches_all_"    # All matches for a state pooled together
+files$dists         <- "name_geo_dists_"     # Name and geographic distance matrices for each year
+files$top_match_ann <- "top_matches_annual_" # Annual top matches
+files$final_matches <- "top_matches_all_"    # All matches for a state pooled together
 
 # File names of the different weight types
-file_list$idf          <- "idf_"
-file_list$qry_weights  <- "qry_weights_"
-file_list$univ_weights <- "univ_weights_"
+files$idf          <- "idf_"
+files$qry_weights  <- "qry_weights_"
+files$univ_weights <- "univ_weights_"
 
 
 

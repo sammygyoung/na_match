@@ -39,7 +39,7 @@ for (i in seq_along(match_tasks$qry_yrs)) {
   }
   
   # Check universe file exists
-  file_name <- glue("{file_list$univ_name}{univ_yr}.csv")
+  file_name <- glue("{files$univ_name}{univ_yr}.csv")
   univ_file_path <- file.path(path$in_univ, file_name)
   if (!file.exists(univ_file_path)) {
     cat(glue("Missing universe file for year {univ_yr}: {file_name}"), "\n")
@@ -92,7 +92,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
   cat("====================", "\n\n")
   
   # Delete existing files to ensure clean processing
-  soft_geo_file <- file.path(path$out_soft_geo, glue("{file_list$dists}{st}_{qry_yr}{save_label}.rds"))
+  soft_geo_file <- file.path(path$out_soft_geo, glue("{files$dists}{st}_{qry_yr}{save_label}.rds"))
   if (file.exists(soft_geo_file)) {
     unlink(soft_geo_file)
     cat(glue("Deleted existing soft_geo file: {basename(soft_geo_file)}"), "\n")
@@ -101,7 +101,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
   # Delete existing match files for all betas
   for (beta in param$beta_list) {
     beta_scale <- beta * 100
-    match_file  <- file.path(path$out_ann_matches, glue("{file_list$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds"))
+    match_file  <- file.path(path$out_ann_matches, glue("{files$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds"))
     if (file.exists(match_file)) {
       unlink(match_file)
       cat(glue("Deleted existing match file: {basename(match_file)}"), "\n")

@@ -42,8 +42,8 @@ if (qry_valid && univ_valid) {
   #######################################################################
 
   ##### Load weight files
-  qry_weight_dct <- readRDS(file.path(path$out_weights, glue("{file_list$qry_weights}{st}.rds")))
-  univ_weight_dct <- readRDS(file.path(path$out_weights, glue("{file_list$univ_weights}{st}.rds")))
+  qry_weight_dct <- readRDS(file.path(path$out_weights, glue("{files$qry_weights}{st}.rds")))
+  univ_weight_dct <- readRDS(file.path(path$out_weights, glue("{files$univ_weights}{st}.rds")))
 
   ##### Merging the weights onto the main data.table - keeping all observations in the qry_dt and univ_dt
   qry_dt <- qry_weight_dct[qry_dt, on = "cleaned_name"]
@@ -138,7 +138,7 @@ if (qry_valid && univ_valid) {
     geo_dists = geo_dists,
     tfidf_scores = tfidf_scores
   )
-  saveRDS(name_geo_scores, file.path(path$out_soft_geo, glue("{file_list$dists}{st}_{qry_yr}{save_label}.rds")))
+  saveRDS(name_geo_scores, file.path(path$out_soft_geo, glue("{files$dists}{st}_{qry_yr}{save_label}.rds")))
 
 
   #######################################################################
@@ -169,7 +169,7 @@ if (qry_valid && univ_valid) {
       univ_yr        = univ_yr
     )
 
-    saveRDS(top_matches_qry, file.path(path$out_ann_matches, glue("{file_list$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")))
+    saveRDS(top_matches_qry, file.path(path$out_ann_matches, glue("{files$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")))
   }
 
   ##### Cleaning up

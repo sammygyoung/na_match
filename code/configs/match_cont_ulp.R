@@ -48,15 +48,15 @@ path$prog <- file.path(path$rootp, "code", "match_scripts")
 #######################################################################
 
 # Create file names list
-file_list <- list()
+files <- list()
 
 # Input universe files
   # Files are of the form univ_nameYYYY.csv
-file_list$univ_name <- "ulps_"
+files$univ_name <- "ulps_"
 
 # Input query files
   # One file stores all the query data
-file_list$qry_file <- "contracts_2002_to_2003"
+files$qry_file <- "contracts_2002_to_2003"
 
 
 

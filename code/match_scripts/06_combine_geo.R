@@ -22,7 +22,7 @@ for (beta in param$beta_list) {
     univ_yr <- match_tasks$univ_yrs[i]
     save_label <- match_tasks$labels[i]
 
-    filename <- glue("{file_list$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")
+    filename <- glue("{files$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")
     epath <- file.path(path$out_ann_matches, filename)
 
     ##### Appending together the match files for each year
@@ -55,7 +55,7 @@ for (beta in param$beta_list) {
 
     if (!is.null(matches_by_label[[save_label]]) && nrow(matches_by_label[[save_label]]) > 0) {
 
-      file_name <- file.path(path$out_matches, glue("{file_list$final_matches}{st}_beta{beta_scale}{save_label}.csv"))
+      file_name <- file.path(path$out_matches, glue("{files$final_matches}{st}_beta{beta_scale}{save_label}.csv"))
 
       fwrite(
         matches_by_label[[save_label]],
