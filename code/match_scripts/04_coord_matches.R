@@ -39,8 +39,8 @@ for (i in seq_along(match_tasks$qry_yrs)) {
   }
   
   # Check universe file exists
-  file_name <- glue("{file$univ_name}{univ_yr}.csv")
-  univ_file_path <- file.path(dir$in_univ, file_name)
+  file_name <- glue("{file_list$univ_name}{univ_yr}.csv")
+  univ_file_path <- file.path(path$in_univ, file_name)
   if (!file.exists(univ_file_path)) {
     cat(glue("Missing universe file for year {univ_yr}: {file_name}"), "\n")
     valid_tasks[i] <- FALSE
@@ -76,7 +76,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
   
   # Create individual log file for this task - only separately logging when running in parallel
   if (param$numCores > 1) {
-    task_log_file <- file.path(dir$out_logs, glue("task_{st}_{qry_yr}{save_label}_{i}.txt"))
+    task_log_file <- file.path(path$out_logs, glue("task_{st}_{qry_yr}{save_label}_{i}.txt"))
     sink(file = task_log_file, split = FALSE)
   }
 
@@ -92,7 +92,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
   cat("====================", "\n\n")
   
   # Delete existing files to ensure clean processing
-  soft_geo_file <- file.path(dir$out_soft_geo, glue("{file$dists}{st}_{qry_yr}{save_label}.rds"))
+  soft_geo_file <- file.path(path$out_soft_geo, glue("{file_list$dists}{st}_{qry_yr}{save_label}.rds"))
   if (file.exists(soft_geo_file)) {
     unlink(soft_geo_file)
     cat(glue("Deleted existing soft_geo file: {basename(soft_geo_file)}"), "\n")
@@ -101,7 +101,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
   # Delete existing match files for all betas
   for (beta in param$beta_list) {
     beta_scale <- beta * 100
-    match_file  <- file.path(dir$out_ann_matches, glue("{file$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds"))
+    match_file  <- file.path(path$out_ann_matches, glue("{file_list$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds"))
     if (file.exists(match_file)) {
       unlink(match_file)
       cat(glue("Deleted existing match file: {basename(match_file)}"), "\n")
@@ -135,7 +135,7 @@ foreach(i = seq_along(match_tasks$qry_yrs),
 if (param$numCores > 1) {
 
   ##### Combine all task logs into a single file
-  combined_log_file <- file.path(dir$out_logs, glue("match_{st}.txt"))
+  combined_log_file <- file.path(path$out_logs, glue("match_{st}.txt"))
   sink(file = combined_log_file, split = FALSE)
 
   log_time <- format(Sys.time(), "%Y-%m-%d %H:%M")
@@ -153,7 +153,7 @@ if (param$numCores > 1) {
   for (i in seq_along(match_tasks$qry_yrs)) {
     qry_yr      <- match_tasks$qry_yrs[i]
     save_label  <- match_tasks$labels[i]
-    task_log_file <- file.path(dir$out_logs, glue("task_{st}_{qry_yr}{save_label}_{i}.txt"))
+    task_log_file <- file.path(path$out_logs, glue("task_{st}_{qry_yr}{save_label}_{i}.txt"))
     
     if (file.exists(task_log_file)) {
       # Read and append the individual log

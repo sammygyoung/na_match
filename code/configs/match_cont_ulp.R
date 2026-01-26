@@ -17,28 +17,28 @@
   # code/
   # └── match_scripts/
 #######################################################################
-dir <- list()
-dir$rootp <- here()
+path <- list()
+path$rootp <- here()
 
 
 ##### Input Data Directories
-dir$input <- file.path(dir$rootp, "data", "input")
+path$input <- file.path(path$rootp, "data", "input")
 
 # File paths where the raw universe and query files for matching are located
-dir$in_univ <- file.path(dir$input, "univ")
-dir$in_query  <- file.path(dir$input, "query")
+path$in_univ <- file.path(path$input, "univ")
+path$in_query  <- file.path(path$input, "query")
 
 
 ##### Output directories
-dir$out <- file.path(dir$rootp, "data", "output")
+path$out <- file.path(path$rootp, "data", "output")
 
 # Output name - changing the name -> new set of output directories
 # All subdirectories will be created under this base output directory
-dir$out_name <- "20260125_test_match_3"
+path$out_name <- "20260125_test_match_3"
 
 
 ##### Programs to run
-dir$prog <- file.path(dir$rootp, "code", "match_scripts")
+path$prog <- file.path(path$rootp, "code", "match_scripts")
 
 
 
@@ -48,15 +48,15 @@ dir$prog <- file.path(dir$rootp, "code", "match_scripts")
 #######################################################################
 
 # Create file names list
-file <- list()
+file_list <- list()
 
 # Input universe files
   # Files are of the form univ_nameYYYY.csv
-file$univ_name <- "ulps_"
+file_list$univ_name <- "ulps_"
 
 # Input query files
   # One file stores all the query data
-file$qry_file <- "contracts_2002_to_2003"
+file_list$qry_file <- "contracts_2002_to_2003"
 
 
 
