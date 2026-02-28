@@ -68,7 +68,7 @@ clean_import_univ <- function(state, year) {
 
   # Checking that year isn't set to "all"
   if (year == "all") {
-    stop("Cannot load all contracts with the all option")
+    stop("Cannot load all universe data with the all option")
   }
 
   # Check if universe file exists before attempting to load

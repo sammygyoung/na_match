@@ -1,3 +1,20 @@
-# Ignore all files in the data/output directory
-data/
+# Ignore all files in the data/output directory + the code/testing directory
+data/output
+data/testing/
 code/testing/
+
+# R related files
+.Rhistory
+.RData
+.Rproj.user/
+
+# Latex files 
+*.aux
+*.log
+*.out
+*.fdb_latexmk
+*.auxlock
+*.fls
+
+# PDFs
+*.pdf

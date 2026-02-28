@@ -6,9 +6,9 @@
 #######################################################################
 
 
-#----------------------------------------------------------------------------------
+#######################################################################
 # Functions to generate the IDF
-#----------------------------------------------------------------------------------
+#######################################################################
 
 #----gen_idf()----------
   # Function that takes a matrix of names (each row is one name and each column is one word) 
@@ -74,15 +74,10 @@ load_calc_idf <- function(state) {
 }
 
 
-#----------------------------------------------------------------------------------
-# Calculating the IDF for all states
-#----------------------------------------------------------------------------------
-if (param$state_weights == 1) {  
-  for (st in param$st_list) {
-    load_calc_idf(st)
-    print_step_message(glue("IDF Generated for State: {st}"))
-  }
-} else {
-  load_calc_idf("all")
-  print_step_message("IDF Generated for All States")
+#######################################################################
+# Wrapper function for running from 01_run_all.R
+#######################################################################
+calc_IDF <- function(state) {
+  load_calc_idf(state)
+  cat(glue("IDF Generated for: {state}"), "\n")
 }

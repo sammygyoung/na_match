@@ -25,8 +25,9 @@ packages_vector <- c(
   "stringr",
   "stringdist",
   "Matrix",
-  "foreach",
-  "doParallel",
+  "future",
+  "future.apply",
+  "futurize",
   "data.table",
   "glue",
   "here"
@@ -59,7 +60,7 @@ args <- commandArgs(trailingOnly = TRUE)
 if (length(args) > 0) {
   config_file <- paste0(args[1], ".R")
 } else {
-  config_file <- "match_cont_ulp.R"
+  config_file <- "config_cont_ulp.R"
 }
 
 # Construct full path and source config
@@ -187,11 +188,11 @@ cat("========================================", "\n\n")
 
 
 #######################################################################
-# Setup Parallel Processing
+# Setup Parallel Processing (future framework)
 #######################################################################
 
 # Available cores
-avail_cores <- strtoi(system("nproc", intern = TRUE))
+avail_cores <- availableCores()
 cat(glue("Available cores: {avail_cores}"), "\n")
 
 # Setting the number of cores based on param$numCores
@@ -201,7 +202,8 @@ if (param$numCores == "all") {
   set_cores <- param$numCores
 }
 
-# Running the code in parallel if more than one core is requested
+
+# Setting up the future plan for parallelization
 if (set_cores > 1) {
 
   # Stopping when the requested number of cores exceeds available cores
@@ -209,15 +211,19 @@ if (set_cores > 1) {
     stop(glue("Requested {set_cores} cores, but only {avail_cores} are available."), "\n")
   }
 
-  # Creating a cluster with the requested number of cores
-  cl <- makeCluster(set_cores)
-  registerDoParallel(cl)
+  # Close any lingering parallel sessions from a previous run
+  plan(sequential)
+
+  plan(multisession, workers = set_cores)
+
+  # Setting data.table threads to 1 to avoid conflicts with future parallelization
+  setDTthreads(1L)
+
   cat(glue("Requested cores: {set_cores}"), "\n\n")
 
 } else {
-  registerDoSEQ()
-  cl <- NULL  # No cluster needed
-  cat("Requested cores: 1 (sequential processing)\n\n")
+  futurize(FALSE)
+  cat("Requested cores: 1 (sequential processing, futurize disabled)\n\n")
 }
 
 
@@ -239,19 +245,6 @@ options(error = NULL)
 options(warn = 1)
 
 
-
-
-#######################################################################
-# Run Flags
-#######################################################################
-
-run_flags <- list()
-
-# Flags for running different parts of the code
-run_flags$calc_IDF      <- 1
-run_flags$calc_weights  <- 1
-run_flags$run_matches   <- 1
-run_flags$merge_matches <- 1
 
 
 

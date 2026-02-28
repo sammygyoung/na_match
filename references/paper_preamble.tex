@@ -1,0 +1,196 @@
+
+% *****************************************************************
+% Loading packages 
+% *****************************************************************
+\documentclass[letterpaper, 11pt]{article}
+\renewcommand{\footnotesize}{\fontsize{8pt}{11pt}\selectfont}
+\usepackage[top = 1in, bottom = 1in, left = 1in, right = 1in, marginparwidth= 0.7in]{geometry}
+\usepackage{etex}
+\usepackage{textcomp}
+\usepackage{mathrsfs}
+\usepackage{enumitem}
+\usepackage{commath}
+\usepackage[compact]{titlesec}
+\usepackage{gensymb}
+% \usepackage{subfig}
+\usepackage{multirow}
+\usepackage[english]{babel}
+\usepackage[section]{placeins}
+\usepackage[makeroom]{cancel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[round]{natbib}
+\usepackage{morefloats}
+\usepackage{import}
+\usepackage{verbatim}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage{adjustbox}
+\usepackage{mathtools}
+\usepackage[titletoc,toc]{appendix}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage{grffile}
+\usepackage{float}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{bbold}
+\usepackage{pdfpages}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{longtable} 
+\usepackage{setspace}
+\usepackage[labelfont=bf]{caption}
+\usepackage{subcaption}
+\captionsetup{compatibility=false}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{afterpage}
+\usepackage{pdflscape} % for landscape
+\usepackage{url}
+\usepackage{rotating}
+\usepackage{siunitx}
+\usepackage{chngcntr}
+\usepackage{array,ragged2e}
+\usepackage[gen]{eurosym}
+\usepackage[multiple]{footmisc}
+\usepackage{sectsty}
+\usepackage{bbm}
+
+
+% Faster tikz
+\usepackage{tikz}
+\usetikzlibrary{external}
+\tikzexternalize
+
+
+% Titling package + options
+\usepackage{titling}
+\settowidth{\thanksmarkwidth}{*}
+\setlength{\thanksmargin}{-\thanksmarkwidth}
+
+
+
+
+% *****************************************************************
+% Custom Commands 
+% *****************************************************************
+% Generic Math Symbols 
+\newcommand{\R}{\mathbb{R}} 
+\newcommand{\F}{\mathbb{F}} 
+\newcommand{\N}{\mathbb{N}} 
+\newcommand{\mathL}{\mathcal{L}}
+\newcommand{\one}{\mathbbm{1}} 
+\newcommand{\e}{\varepsilon}
+
+% Variance, covariance, etc. commands
+\newcommand{\Var}{\text{var}}
+\newcommand{\Cov}{\text{cov}}
+\newcommand{\E}{\text{E}}
+
+% Derivatives 
+\newcommand{\pderiv}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\dderiv}[2]{\frac{d #1}{d #2}}
+
+\newcommand{\alert}[1]{{\color{red}#1}}
+
+\newcommand\myatop[2]{\left[{{#1}\atop#2}\right]} % "wrapper macro"
+
+
+
+% *****************************************************************
+% Latex tables generated from stata
+% *****************************************************************
+% Custom commands for latex tables from esttab 
+\newcommand{\sym}[1]{\rlap{#1}}% Thanks to David Carlisle
+
+% \let\estinput=\input% define a new input command so that we can still flatten the document
+\makeatletter %this is needed to allow latex to revert to prior installations to fix noalign error 
+\let\estinput=\@@input %define a new input command so that we can still flatten the document 
+
+% Custom table import commands
+\newcommand{\estwide}[3]{
+        \vspace{.75ex}{
+            \begin{tabular*}
+            {\textwidth}{@{\hskip\tabcolsep\extracolsep\fill}l*{#2}{#3}}
+            \toprule
+            \estinput{#1}
+            \bottomrule
+            \addlinespace[.75ex]
+            \end{tabular*}
+            }
+        }   
+
+\newcommand{\estauto}[3]{
+        \vspace{.75ex}{
+            \begin{tabular}{l*{#2}{#3}}
+            \toprule
+            \estinput{#1}
+            \bottomrule
+            \addlinespace[.75ex]
+            \end{tabular}
+            }
+        }
+
+% Allow line breaks with \\ in specialcells
+    \newcommand{\specialcell}[2][c]{%
+    \begin{tabular}[#1]{@{}c@{}}#2\end{tabular}}
+
+% siunitx preferences 
+    \sisetup{
+        detect-mode,
+        tight-spacing       = true,
+        group-digits        = false ,
+        input-signs     = ,
+        input-symbols       = ( ) [ ] - + *,
+        input-open-uncertainty  = ,
+        input-close-uncertainty = ,
+        table-align-text-post   = false
+ }
+%%%% Continued for automatically wrapping table footnotes 
+\usepackage{threeparttable}% Alternative for Notes below table
+
+% For notes and sources after figures 
+\newcommand{\Figtext}[1]{%
+ \begin{tablenotes}[para,flushleft]
+ \hspace{10pt}
+ \hangindent=1.75em
+\footnotesize{#1}
+ \end{tablenotes}
+}
+
+
+% Loading hyperref last
+\usepackage[bookmarks=false, colorlinks=true, allcolors=BrickRed, citecolor = RoyalBlue, linkcolor = BrickRed]{hyperref}
+\usepackage{cleveref}
+
+
+
+
+% *****************************************************************
+% Document preferences 
+% *****************************************************************
+
+% Line Spacking
+\linespread{1.4}
+
+\pagestyle{empty}
+\setlength{\tabcolsep}{0em}
+\setlength\parindent{15pt}
+\pagestyle{plain}
+\sectionfont{\fontsize{15}{15}\selectfont}
+
+
+
+
+% *****************************************************************
+% Figure and table relative paths
+% *****************************************************************
+
+
+%%%% Figure and table paths
+% Figures
+\graphicspath{{../../../Output/disclosed_results/20241212/figures}}
+
+% Tables 
+\makeatletter
+\def\input@path{{../../../Output/disclosed_results/20241212/tables}}
+\makeatother

@@ -1,0 +1,79 @@
+% *****************************************************************
+% Loading the preamble + figure and table paths
+% *****************************************************************
+\input{paper_preamble}
+
+
+%%%% Figure and table paths
+% Figures
+\graphicspath{{../output/}}
+
+% Tables 
+\makeatletter
+\def\input@path{{../output/}}
+\makeatother
+
+
+
+
+% *****************************************************************
+% Document title, author, and date
+% *****************************************************************
+\title{\vspace{-1.5cm}Matching Algorithm\vspace{-.5cm}}
+\author{}
+\date{\today}
+
+
+
+
+% *****************************************************************
+% Begin Document
+% *****************************************************************
+\begin{document}
+\maketitle
+
+\paragraph{Matching Algorithm} We implement a matching algorithm based on the string similarity of the cleaned employer names and the geographic distance between geocoded addresses. The standard Soft TF-IDF algorithm computes a match score between two firm names that is increasing in their string similarity. The algorithm is particularly suitable for our application since it overweights similarities in uncommon words between the two names and discounts similarities in common words. Although it's possible to match the unionization records to the Census data based on employer name similarity alone, the procedure is likely to generate false establishment matches (especially given that establishments at multiunit firms may all share the same name, like ``CVS'' or ``Starbucks''). Consequently, we also incorporate the geography information to distinguish between these potential matches. 
+
+We implement our matching algorithm as follows
+\begin{enumerate}
+  \item For each election, we take all Census establishments in the same state that share at least one common word.%
+  \footnote{We require that the establishments share at least one common word because this vastly reduces the number of string and distance calculations we need to make. For single-word companies, we only require that the potential matches share the same first letter. This allows us to match single-word establishments even with misspellings} %
+  \item For each election-establishment pair, we calculate the Soft TF-IDF similarity measure between the employer name strings. Specifically, let $A_j$ be the set of all words in the election name string and $B_k$ be the set of all words in the establishment name string. The total number of election names is $J$, and the total number of Census names is $K$. The Soft TF-IDF distance is defined as 
+  \begin{align}
+  s_{jk} = \text{Soft TF-IDF}(A_j, B_k) = \sum_{w \in A_j} \text{weight}(w, A_j) \times \text{m-score}(w, B_k)
+  \end{align}
+  where $\text{weight}(w, A_j)$ is defined as 
+  \begin{align}
+  \text{weight}(w, A_j) &= \text{TF}(w, A_j) \times \text{IDF}(w, A, B) \bigg/ 
+  \left[ \sum_{w^\prime \in A_j} \left( \text{TF}(w, A_j) \times \text{IDF}(w, A, B) \right)^2 \right]^{1/2} \text{ where} \\ 
+  \text{TF}(w, A_j) &= \frac{\text{freq}(w, A_j)}{\sum_{w^\prime \in A_j} \text{freq}(w^\prime, A_j)} \text{ and} \\ 
+  \text{IDF}(w, A, B) &= -1 \times \log \left( \frac{\sum_{j^\prime} \mathbf{1}[w \in A_{j^\prime}] + \sum_{k^\prime} \mathbf{1}[w \in B_{k^\prime}]}{J + K} \right).
+  \end{align}
+  Intuitively, the \texttt{TF} portion of the weight gives higher weights to words that are part of shorter names. The \texttt{IDF} portion of the weight gives higher weights to less common words relative to all words included in any election or Census establishment name. We give higher weights to less common words because two names sharing a common word (e.g., \texttt{manufacturing}) is less likely to indicate a correct match than two words sharing a less common word (e.g., \texttt{wanaque}). 
+  
+  The $\text{m-score}(w, B_k)$ is defined as follows 
+  \begin{align}
+  \text{m-score}(w, B_k) = \overline{m}(w, B_k) \times \text{weight}(\overline{w}, B_k) \times \mathbf{1} [\overline{m}(w, B_k) > \theta]
+  \end{align}
+  where $\overline{m}(w, B_k)$ is the highest Jaro-Winkler distance between the word $w$ and any word in the name $B_k$
+  \begin{align}
+    \overline{m}(w, B_k) = \max_{w^\prime \in B_k} \text{Jaro-Winkler}(w, w^\prime)
+  \end{align}
+  and $\overline{w}$ is the word in $B_k$ that maximizes the Jaro-Winkler string distance. $\theta$ is a threshold below which the m-score is defined as zero. The Jaro-Winkler string distance is a measure of how similar two strings are. It considers the number of matching characters in the strings and the number of transpositions necessary to get the strings to match (e.g., \texttt{Boston} and \texttt{Bostno} require one transposition). Finally, it also places a higher weight on matching characters at the beginning of strings. See \citet{kline_who_2019} for details. 
+  \item We calculate the Haversine distance between the election and Census establishment geocoordinates as follows
+  \begin{align}
+    d_{j,k} = \min (\text{Haversine Distance}(\text{geo\_coord}_j, \text{geo\_coord}_k), \overline{d}).
+  \end{align}
+  where $\overline{d}$ is our distance top code (e.g., distances above a certain threshold are unlikely to be informative). 
+  \item We combine the string similarity measure and the distance measure for each pair of elections and establishments as follows
+  \begin{align}
+    \text{match score}_{jk} = (1 - \beta) \cdot s_{jk} + \beta \left[ 1 - (d_{jk}/\overline{d})^\gamma \right]
+  \end{align}
+  where $\beta$ is the relative weight placed on distance versus string name similarity. $\gamma$ is the relative weight placed on very close versus farther away matches (e.g., a very concave $\gamma$ places much more weight on exact geographic matches than matches that are even slightly farther away). 
+  \item For each election, we pick the Census establishment with the highest $\text{match score}_{jk}$. This yields a potential match for each election but these matches may be very low quality or incorrect. 
+  \item We only keep matches where $\text{match score}_{jk}$ is above a minimum threshold $p$. 
+\end{enumerate}
+
+The matching algorithm has several tuning parameters that determine the relative weights placed on each component of the final match score. For the parameters used to calculate the Soft TF-IDF score and the final match score (e.g., $\theta$, the $p$ parameter in the JW string distance, and $\gamma$), we use details about our institutional setting to optimize these parameters in a principled manner. We first optimize the Soft TF-IDF parameters by matching each election record to, at most, one contract record. We then choose the parameters that maximize the discontinuity in the likelihood that an election record has a matching contract record across the 50\% vote-share threshold. 
+
+\end{document}

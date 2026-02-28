@@ -1,12 +1,24 @@
 #######################################################################
 # Step 1: Calculating the IDF
-# Outside a state loop because we have the option of calculating the IDF for all states at once
 #######################################################################
 if (run_flags$calc_IDF == 1) {
   t0 <- Sys.time()
   print_step_message("Starting IDF Calculation", t0)
 
   source(prog$calc_IDF)
+
+  # Parameters to pass to futurize
+  global_vars <- ls()
+
+  # Calculating state-specific IDF or overall IDF
+  if (param$state_weights == 1) {
+    lapply(param$st_list, calc_IDF) |>
+      futurize(scheduling = param$scheduling,
+               globals = global_vars,
+               packages = packages_vector)
+  } else {
+    calc_IDF("all")
+  }
 
   # Removing all variables except those defined in the shell file
   rm(list = setdiff(ls(), keep_vars))
@@ -24,16 +36,18 @@ if (run_flags$calc_weights == 1) {
   t0 <- Sys.time()
   print_step_message("Starting Weight Calculation", t0)
 
-  foreach(st = param$st_list,
-           .options.multicore = list(preschedule = FALSE),
-           .export = keep_vars,
-           .packages = packages_vector) %dopar% {    
+  source(prog$calc_weights)
 
-    source(prog$calc_weights, local = TRUE)
+  # Parameters to pass to futurize
+  global_vars <- ls()
 
-    # Removing all variables except those defined in the shell file
-    rm(list = setdiff(ls(), keep_vars))
-  }
+  lapply(param$st_list, calc_weights) |>
+    futurize(scheduling = param$scheduling,
+             globals = global_vars,
+             packages = packages_vector)
+
+  # Removing all variables except those defined in the shell file
+  rm(list = setdiff(ls(), keep_vars))
 
   step_times$Weights <- Sys.time() - t0
 }
@@ -47,15 +61,22 @@ if (run_flags$calc_weights == 1) {
 if (run_flags$run_matches == 1) {
   t0 <- Sys.time()
 
+  source(prog$gen_dist)
+  source(prog$coord_matches)
+
+  # Separate global variables to keep inside the below loop for futurize()
+  global_vars_coord <- ls()
+
+  # Looping through each state + parallelizing all the separate combinations within state
   for (st in param$st_list) {
     print_step_message(glue("Matching state: {st}"))
 
     # Run the coordinated matching for this state
-    source(prog$coord_matches, local = TRUE)
-
-    # Removing all variables except those defined in the shell file
-    rm(list = setdiff(ls(), keep_vars))
+    coord_matches(st)
   }
+
+  # Removing all variables except those defined in the shell file
+  rm(list = setdiff(ls(), keep_vars))
 
   step_times$Matches <- Sys.time() - t0
 }
@@ -67,20 +88,21 @@ if (run_flags$run_matches == 1) {
 # Step 4: Merging together the annual matches for each state
 #######################################################################
 if (run_flags$merge_matches == 1) {
-    t0 <- Sys.time()
+  t0 <- Sys.time()
   print_step_message("Starting Overall Match Merges", t0)
 
-  foreach(st = param$st_list,
-           .options.multicore = list(preschedule = FALSE),
-           .export = keep_vars,
-           .packages = packages_vector) %dopar% {
+  source(prog$comb_geo)
 
-    source(prog$comb_geo, local = TRUE)
+  # Parameters to pass to futurize
+  global_vars <- ls()
 
-    # Removing all variables except those defined in the shell file
-    rm(list = setdiff(ls(), keep_vars))
-  }
+  lapply(param$st_list, combine_geo) |>
+    futurize(scheduling = param$scheduling,
+             globals = global_vars,
+             packages = packages_vector)
 
+  # Removing all variables except those defined in the shell file
+  rm(list = setdiff(ls(), keep_vars))
 
   step_times$Merge <- Sys.time() - t0
 }

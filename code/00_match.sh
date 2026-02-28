@@ -21,7 +21,7 @@
 module load r-4.4.0-gcc-12.1.0
 
 # Get config file from argument or use default
-CONFIG_FILE="${1:-match_cont_ulp}"
+CONFIG_FILE="${1:-config_cont_ulp}"
 
 # Run the R script with config file as argument
 Rscript 00_match_setup.R $CONFIG_FILE > 00_match_cont_ulp.log 2>&1

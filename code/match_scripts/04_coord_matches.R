@@ -1,88 +1,63 @@
 #######################################################################
 # Coordination file for matching process
-# Generates task list, validates files, and coordinates parallel execution
+# Generates task list, validates files, and executes each matching task in parallel
 #######################################################################
 
 
-
-
 #######################################################################
-# Generate task list for all year/lag-lead combinations
+# gen_valid_match_tasks(): Generate and validate task list
+  # Generates all year/lag-lead combinations, then filters out tasks
+  # where the universe year is out of range or the file is missing.
 #######################################################################
+gen_valid_match_tasks <- function(st) {
 
-#### Generate all combinations of query years and lag/lead values
-match_tasks <- gen_match_tasks(param$match_yr_st, param$match_yr_end, param$lags_leads)
-cat(glue("Generated {length(match_tasks$qry_yrs)} total task combinations"), "\n")
+  match_tasks <- gen_match_tasks(param$match_yr_st, param$match_yr_end, param$lags_leads)
+  cat(glue("Generated {length(match_tasks$qry_yrs)} total task combinations"), "\n")
 
+  # Check file existence and year ranges
+  valid_tasks <- rep(TRUE, length(match_tasks$qry_yrs))
 
+  for (i in seq_along(match_tasks$qry_yrs)) {
+    univ_yr <- match_tasks$univ_yrs[i]
 
+    # Check universe year is within weight range
+    if (univ_yr < param$weight_yr_st || univ_yr > param$weight_yr_end) {
+      cat(glue("Out of range universe year: {univ_yr}"), "\n")
+      valid_tasks[i] <- FALSE
+      next
+    }
 
-#######################################################################
-# Filtering universe years outside the range and with missing files
-  # This is very useful when the universe files are not available for all years 
-  # E.g., if the universe files are only available every two years, this will 
-  # filter out the years that do not have corresponding universe files
-#######################################################################
-
-#### Check file existence and year ranges
-valid_tasks <- rep(TRUE, length(match_tasks$qry_yrs))
-
-for (i in seq_along(match_tasks$qry_yrs)) {
-  qry_yr <- match_tasks$qry_yrs[i]
-  univ_yr <- match_tasks$univ_yrs[i]
-  
-  # Check universe year is within weight range
-  if (univ_yr < param$weight_yr_st || univ_yr > param$weight_yr_end) {
-    cat(glue("Out of range universe year: {univ_yr}"), "\n")
-    valid_tasks[i] <- FALSE
-    next
+    # Check universe file exists
+    file_name <- glue("{files$univ_name}{univ_yr}.csv")
+    if (!file.exists(file.path(path$in_univ, file_name))) {
+      cat(glue("Missing universe file for year {univ_yr}: {file_name}"), "\n")
+      valid_tasks[i] <- FALSE
+    }
   }
-  
-  # Check universe file exists
-  file_name <- glue("{files$univ_name}{univ_yr}.csv")
-  univ_file_path <- file.path(path$in_univ, file_name)
-  if (!file.exists(univ_file_path)) {
-    cat(glue("Missing universe file for year {univ_yr}: {file_name}"), "\n")
-    valid_tasks[i] <- FALSE
-  }
+
+  # Filter to valid tasks only
+  match_tasks$qry_yrs  <- match_tasks$qry_yrs[valid_tasks]
+  match_tasks$univ_yrs <- match_tasks$univ_yrs[valid_tasks]
+  match_tasks$labels   <- match_tasks$labels[valid_tasks]
+
+  cat(glue("After validation: {length(match_tasks$qry_yrs)} valid tasks for state {st}"), "\n")
+
+  match_tasks
 }
 
-# Filter to valid tasks only
-match_tasks$qry_yrs <- match_tasks$qry_yrs[valid_tasks]
-match_tasks$univ_yrs <- match_tasks$univ_yrs[valid_tasks]
-match_tasks$labels   <- match_tasks$labels[valid_tasks]
-
-cat(glue("After validation: {length(match_tasks$qry_yrs)} valid tasks for state {st}"), "\n")
-
-
-
 
 #######################################################################
-# Parallel execution over valid tasks (year/lead/lag combinations)
+# run_match_task(): Run a single matching task
+  # Deletes existing output files > runs gen_nameAdd_dists()
 #######################################################################
-
-# Variables to pass to the parallel workers
-keep_vars_st <- c(keep_vars, "st", "match_tasks")
-
-#### Process each valid task in parallel
-foreach(i = seq_along(match_tasks$qry_yrs),
-        .options.multicore = list(preschedule = FALSE),
-        .export = keep_vars_st,
-        .packages = packages_vector) %dopar% {
+run_match_task <- function(i, st, match_tasks) {
 
   qry_yr      <- match_tasks$qry_yrs[i]
-  univ_yr     <- match_tasks$univ_yrs[i] 
+  univ_yr     <- match_tasks$univ_yrs[i]
   save_label  <- match_tasks$labels[i]
-  
-  # Create individual log file for this task - only separately logging when running in parallel
-  if (param$numCores > 1) {
-    task_log_file <- file.path(path$out_logs, glue("task_{st}_{qry_yr}{save_label}_{i}.txt"))
-    sink(file = task_log_file, split = FALSE)
-  }
 
-  # Format time to show only hours and minutes
   start_time <- format(Sys.time(), "%Y-%m-%d %H:%M")
-  
+
   cat(glue("=== TASK {i} START ==="), "\n")
   cat(glue("State: {st}"), "\n")
   cat(glue("Query Year: {qry_yr}"), "\n")
@@ -90,83 +65,47 @@ foreach(i = seq_along(match_tasks$qry_yrs),
   cat(glue("Label: {save_label}"), "\n")
   cat(glue("Start Time: {start_time}"), "\n")
   cat("====================", "\n\n")
-  
+
   # Delete existing files to ensure clean processing
   soft_geo_file <- file.path(path$out_soft_geo, glue("{files$dists}{st}_{qry_yr}{save_label}.rds"))
   if (file.exists(soft_geo_file)) {
     unlink(soft_geo_file)
     cat(glue("Deleted existing soft_geo file: {basename(soft_geo_file)}"), "\n")
   }
-  
+
   # Delete existing match files for all betas
   for (beta in param$beta_list) {
     beta_scale <- beta * 100
-    match_file  <- file.path(path$out_ann_matches, glue("{files$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds"))
+    match_file <- file.path(path$out_ann_matches, glue("{files$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds"))
     if (file.exists(match_file)) {
       unlink(match_file)
       cat(glue("Deleted existing match file: {basename(match_file)}"), "\n")
     }
   }
 
-
-  #######################################################################
-  # Running the name and distance matching program
-  #######################################################################
+  # Run the name and distance matching
   cat("\nStarting distance calculation and matching...", "\n")
-  source(prog$gen_dist, local = TRUE)
-  
+  gen_nameAdd_dists(st, qry_yr, univ_yr, save_label)
+
   end_time <- format(Sys.time(), "%Y-%m-%d %H:%M")
   cat("\n")
   cat(glue("=== TASK {i} COMPLETED ==="), "\n")
   cat(glue("End Time: {end_time}"), "\n")
   cat("========================", "\n", "\n", "\n")
-
-
-  # Closing the log file when running in parallel
-  if (param$numCores > 1)  sink()
 }
 
 
-
-
 #######################################################################
-# Combine the task logs from the different parallel tasks together - if running in parallel
+# coord_matches(): Wrapper that generates tasks and parallelizes them
 #######################################################################
-if (param$numCores > 1) {
+coord_matches <- function(st) {
 
-  ##### Combine all task logs into a single file
-  combined_log_file <- file.path(path$out_logs, glue("match_{st}.txt"))
-  sink(file = combined_log_file, split = FALSE)
+  match_tasks <- gen_valid_match_tasks(st)
 
-  log_time <- format(Sys.time(), "%Y-%m-%d %H:%M")
-
-  cat("=======================================================", "\n")
-  cat(glue("COMBINED MATCHING LOG FOR STATE: {st}"), "\n")
-  cat(glue("Total Tasks: {length(match_tasks$qry_yrs)}"), "\n")
-  cat(glue("Log Creation Time: {log_time}"), "\n")
-  cat("=======================================================", "\n\n")
-
-  cat("DETAILED TASK LOGS:", "\n")
-  cat("==================", "\n\n")
-
-  # Append each task log to the combined file
-  for (i in seq_along(match_tasks$qry_yrs)) {
-    qry_yr      <- match_tasks$qry_yrs[i]
-    save_label  <- match_tasks$labels[i]
-    task_log_file <- file.path(path$out_logs, glue("task_{st}_{qry_yr}{save_label}_{i}.txt"))
-    
-    if (file.exists(task_log_file)) {
-      # Read and append the individual log
-      task_content <- readLines(task_log_file, warn = FALSE)
-      cat(paste(task_content, collapse = "\n"))
-      cat("\n\n")
-      
-      # Delete the individual log file
-      unlink(task_log_file)
-    }
-  }
-  sink()
+  lapply(seq_along(match_tasks$qry_yrs), run_match_task, st = st, match_tasks = match_tasks) |>
+    futurize(scheduling = param$scheduling,
+             globals = global_vars_coord,
+             packages = packages_vector)
 
   cat(glue("Completed all matching tasks for state {st}"), "\n")
-  cat(glue("Combined log saved to: {combined_log_file}"), "\n")
-} 
+}

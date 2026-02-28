@@ -4,9 +4,9 @@
 #######################################################################
 
 
-#----------------------------------------------------------------------------------
+#######################################################################
 # Weight function
-#----------------------------------------------------------------------------------
+#######################################################################
 
 #----unique_weights()----------
   # Function that generates the TF-IDF for each word in matrix A
@@ -14,9 +14,10 @@ unique_weights <- function(word_dt, idf_dt, orig_names) {
   # word_dt: a matrix where each entry is a word.
   # idf_dt: a data.table with columns "words_unq" and "inv_share".
   # orig_names: the original character vector of names that we use as keys
-  # Returns a list with components:
-  #    names  - the unique names that correspond to each weight
-  #    weights - a list of corresponding normalized TF-IDF weights per row.  
+  # Returns a data.table with columns:
+  #    cleaned_name
+  #    weight_names
+  #    weights
 
   # Get the dimensions of A.
   n_row <- nrow(word_dt)
@@ -33,9 +34,13 @@ unique_weights <- function(word_dt, idf_dt, orig_names) {
   # Remove any empty strings.
   dt <- dt[word != ""]
   
-  # If there are no valid words at all, return lists of empty vectors for each row.
+  # If there are no valid words at all, return empty data.table
   if (nrow(dt) == 0) {
-    return(list(names = vector("list", n_row), weights = vector("list", n_row)))
+    return(data.table(
+      cleaned_name = orig_names,
+      weight_names = vector("list", n_row),
+      weights = vector("list", n_row)
+    ))
   }
   
   # Compute frequency (count) of each word per row.
@@ -76,49 +81,60 @@ unique_weights <- function(word_dt, idf_dt, orig_names) {
 
 
 #######################################################################
-# Loading separate name datasets for the query and universe names 
-    # We use both the name list an data.table for the weight construction
+# Wrapper function for running from 01_run_all.R
 #######################################################################
-qry_names <- gen_sep_names(
-    yr_st = param$weight_yr_st,
-    yr_end = param$weight_yr_end,
-    state = st,
-    datasets = "qry"
-)
-
-univ_names <- gen_sep_names(
-    yr_st = param$weight_yr_st,
-    yr_end = param$weight_yr_end,
-    state = st,
-    datasets = "univ"
-)
+calc_weights <- function(st) {
 
 
-#######################################################################
-# Calculating the name-specific weights 
-#######################################################################
+  #######################################################################
+  # Loading separate name datasets for the query and universe names 
+      # We use both the name list an data.table for the weight construction
+  #######################################################################
+  qry_names <- gen_sep_names(
+      yr_st = param$weight_yr_st,
+      yr_end = param$weight_yr_end,
+      state = st,
+      datasets = "qry"
+  )
 
-##### Overall versus state-specific IDF
-if (param$state_weights == 1) {
-    idf_file <- file.path(path$out_weights, glue("{files$idf}{st}.rds"))
-} else {
-    idf_file <- file.path(path$out_weights, glue("{files$idf}all.rds"))
-}
-idf_list <- readRDS(idf_file)
+  univ_names <- gen_sep_names(
+      yr_st = param$weight_yr_st,
+      yr_end = param$weight_yr_end,
+      state = st,
+      datasets = "univ"
+  )
 
 
-##### Query weights
-qry_weights <- unique_weights(
-    qry_names$all_names_sep, 
+  #######################################################################
+  # Calculating the name-specific weights 
+  #######################################################################
+
+  ##### Overall versus state-specific IDF
+  if (param$state_weights == 1) {
+      idf_file <- file.path(path$out_weights, glue("{files$idf}{st}.rds"))
+  } else {
+      idf_file <- file.path(path$out_weights, glue("{files$idf}all.rds"))
+  }
+  idf_list <- readRDS(idf_file)
+
+
+  ##### Query weights
+  qry_weights <- unique_weights(
+      qry_names$all_names_sep, 
+      idf_list, 
+      qry_names$all_names)
+
+  saveRDS(qry_weights, file.path(path$out_weights, glue("{files$qry_weights}{st}.rds")))
+  cat(glue("Query Weights Generated for state: {st}"), "\n")
+  rm(qry_weights, qry_names)
+
+  ##### Universe weights
+  univ_weights <- unique_weights(
+    univ_names$all_names_sep, 
     idf_list, 
-    qry_names$all_names)
+    univ_names$all_names)
 
-saveRDS(qry_weights, file.path(path$out_weights, glue("{files$qry_weights}{st}.rds")))
-cat(glue("Query Weights Generated for state: {st}"), "\n")
-rm(qry_weights, qry_names)
-
-##### Universe weights
-univ_weights <- unique_weights(univ_names$all_names_sep, idf_list, univ_names$all_names)
-saveRDS(univ_weights, file.path(path$out_weights, glue("{files$univ_weights}{st}.rds")))
-cat(glue("Universe Weights Generated for state: {st}"), "\n")
-rm(univ_weights, univ_names)
+  saveRDS(univ_weights, file.path(path$out_weights, glue("{files$univ_weights}{st}.rds")))
+  cat(glue("Universe Weights Generated for state: {st}"), "\n")
+  rm(univ_weights, univ_names)
+}

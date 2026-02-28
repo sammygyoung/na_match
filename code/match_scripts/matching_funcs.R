@@ -1,4 +1,4 @@
-#----------------------------------------------------------------------------------
+#######################################################################
 # MAIN MATCHING FUNCTIONS
   # name_match_filter(): 
        # filters the set of potential name matches based on shared words and the first letters of the names.
@@ -14,7 +14,7 @@
        # generates a matrix of Jaro-Winkler distances between words in the query and universe names.
   # dist_haversine():
        # vectorized function that calculates the haversine distance between latitudes and longitudes
-#----------------------------------------------------------------------------------
+#######################################################################
 
 
 #----name_match_filter()----------
@@ -144,7 +144,7 @@ geo_dist <- function(
   to_keep <- !is.na(dvec) & (dvec < 0)
 
   # Saving the distances that pass the threshold in the sparse matrix format
-    # Saving with repr = "C" so we can quickly access columns to generate skip_mat
+    # Saving with repr = "R" so we can quickly access columns to generate skip_mat
     # for the tfidf comparison filtering. 
   dist_mat <- sparseMatrix(i    = idx[to_keep, 1],
                           j     = idx[to_keep, 2],
