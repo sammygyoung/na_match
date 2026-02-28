@@ -1,8 +1,9 @@
 
-These programs match observations from a `query` dataset to a `universe`. Each observation in the `query` is matched to the closest observations in the `universe` based on firm name similarity (soft TF-IDF) and geographic distance (Haversine). For example, when matching union elections to Census data, the `query` is the election data and the `universe` is the Census data. However, many of the potential matches will be very poor matches are require a post-matching screen based on the match score and/or other criteria. 
+These programs match firm names and geocodes from a `query` dataset to a list of firms in a `universe` dataset. For example, when matching union elections to Census data, the `query` data are the elections and the `universe` is the Census data. Each observation in `query` is matched to the closest firm(s) in the `universe` based on a weighted average of the firm name soft TF-IDF similarity and geographic distance.  However, many of the potential matches will be very poor matches that require a post-matching screen based on the match score and/or other criteria. 
 
 ## Required File Structure
 
+The following file structure is required. All other directories are automatically generated. 
 ```
 data/input/
 ├── query/
@@ -19,9 +20,9 @@ code/
 
 File names are set in the configuration file (`code/configs/`).
 
-## Required Data Structure
+## Required Input Data Structure
 
-Both query and universe CSVs must contain the following columns:
+Both query and universe files must be CSVs structured as follows:
 
 | Column | Description |
 |--------|-------------|
@@ -46,5 +47,7 @@ Any additional columns in the query file are preserved and appended to the outpu
 
 ## Matching parameters
 See the config file for details on the matching parameters (e.g., year ranges, whether to parallelize, how many matches to save, etc.). 
+
+See the tex document in references for a description of the algorithm (same as the description in the appendix of our paper. 
 
 
