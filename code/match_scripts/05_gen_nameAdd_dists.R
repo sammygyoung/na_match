@@ -107,7 +107,7 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
       )
 
       ##### Create logical sparse skip matrix for the TFIDF distances
-          # Saving with repr = "R" because we subset rows in tfidf_score()
+          # Saving with repr = "R" because we subset rows in soft_tfidf_dist()
       rm(filtered_names)
       skip_mat <- !is.na(geo_dists) & geo_dists != 0
       skip_mat <- as(skip_mat, "RsparseMatrix")

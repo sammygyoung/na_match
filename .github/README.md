@@ -36,7 +36,7 @@ Any additional columns in the query file are preserved and appended to the outpu
 
 ## Running the Matching Scripts
 
-1. Create a configuration file in `code/configs/` (see `match_cont_ulp.R` for an example). This defines input/output paths, file names, matching parameters, and the state list.
+1. Create a configuration file in `code/configs/` (see `config_cont_ulp.R` for an example). This defines input/output paths, file names, matching parameters, and the state list.
 2. Run `code/00_match_setup.R`, either interactively or via command line:
    ```bash
    Rscript 00_match_setup.R match_cont_ulp

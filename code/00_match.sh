@@ -15,7 +15,7 @@
 
 # Usage: sbatch 00_match_cont_ulp.sh [config_file]
 #   config_file: Name of config file in code/configs/ (without .R extension)
-#                Default: match_cont_ulp
+#                Default: config_cont_ulp
 
 # Load R module
 module load r-4.4.0-gcc-12.1.0
