@@ -326,6 +326,10 @@ soft_tfidf_dist <- function(
 
 
 #----get_top_matches()----------
+  # Select the highest-scoring universe records for each query record.
+  # INPUT(s): canonical query/universe data.tables, score matrices, and
+  #           original source ID names for final output column labels.
+  # OUTPUT(s): data.table with original query ID and ranked universe IDs.
 get_top_matches <- function(
   qry_dt,
   univ_dt,
@@ -365,7 +369,7 @@ get_top_matches <- function(
       name        = univ_dt$match_name,
       score       = tot_score_j,
       dist        = dist_j,
-      univ_id_col = univ_dt[[univ_id_var]]
+      univ_id_col = univ_dt$match_id
     )
 
     # Dropping rows with score == 0 + sorting based on score
@@ -401,8 +405,8 @@ get_top_matches <- function(
     univ_id_col
   )
   
-  # Add query ID column with original name
-  match_dt[, (qry_id_var) := qry_dt[[qry_id_var]]]
+  # Add query ID column with the configured source name.
+  match_dt[, (qry_id_var) := qry_dt$match_id]
   
   # Add additional variables with _qry suffix
   for (var in add_vars) {

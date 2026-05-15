@@ -146,8 +146,22 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
     # Generating matches for all beta values
     #######################################################################
 
-    # Identify additional variables to preserve (excluding required ones, match_state, and user-specified ID)
-    normal_vars <- c("cleaned_name", "weight_names", "weights", param$qry_id, "year", "match_name", "match_state", "match_lat", "match_lon", "rlat", "rlon")
+    # Identify additional variables to preserve from the query file.
+    # Canonical matching fields are excluded because they are either used
+    # internally or written explicitly by get_top_matches().
+    normal_vars <- c(
+      "match_id",
+      "cleaned_name",
+      "weight_names",
+      "weights",
+      "year",
+      "match_name",
+      "match_state",
+      "match_lat",
+      "match_lon",
+      "rlat",
+      "rlon"
+    )
     additional_vars <- setdiff(names(qry_dt), normal_vars)
 
     t0 <- Sys.time()
@@ -158,8 +172,8 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
       top_matches_qry <- get_top_matches(
         qry_dt         = qry_dt,
         univ_dt        = univ_dt,
-        qry_id_var     = param$qry_id,
-        univ_id_var    = param$univ_id,
+        qry_id_var     = param$qry_names$id,
+        univ_id_var    = param$univ_names$id,
         add_vars       = additional_vars,
         tfidf_scores   = tfidf_scores,
         geo_dists      = geo_dists,

@@ -127,11 +127,25 @@ param$gamma     <- .5
 # number of potential matches to save
 param$n_matches <- 3
 
-# Name of the ID variable in the universe of potential matches 
-param$univ_id <- "match_id_ulp"
+##### Source variable names
+  # Import scripts rename these source columns to the following standardized names:
+    # match_id, year, match_name, match_state, match_lat, and match_lon
+param$qry_names <- list(
+  id    = "match_id_cont",
+  year  = "year",
+  name  = "match_name",
+  state = "match_state",
+  lat   = "match_lat",
+  lon   = "match_lon"
+)
 
-# Name of the ID variable in the query dataset
-param$qry_id <- "match_id_cont"
+param$univ_names <- list(
+  id    = "match_id_ulp",
+  name  = "match_name",
+  state = "match_state",
+  lat   = "match_lat",
+  lon   = "match_lon"
+)
 
 # Number of cores to use for parallel processing
   # Option 1: set to 'all' to use all available cores

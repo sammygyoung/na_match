@@ -1,15 +1,72 @@
-###################
-# Defines functions that load the raw .csv files 
+#######################################################################
+# Defines functions that load and standardize raw matching CSV files.
+#
+# clean_import_qry() and clean_import_univ() do the following:
+  # 1. Load the input dataset.
+  # 2. Rename custom source variables to the standardized names.
+  # 3. Filter the dataset based on year and state.
+  # 4. Return a data.table with the original data + a cleaned name variable.
+#
+# gen_sep_names() does the following:
+  # 1. Loads all cleaned names for a state + year list.
+  # 2. Returns unique names and a data.table with each word separated.
+#######################################################################
 
-# clean_import_qry() and clean_import_univ() do the following
-  # 1. Load the input dataset
-  # 2. Filter the dataset based on year and state
-  # 3. Returns a data.table with the original data + a cleaned name variable
 
-# gen_sep_names() does the following
-  # 1. Loads all the cleaned names for a state + year list
-  # 2. Returns a list of unique names and a data.table with each word separated in a different column
-###################
+#######################################################################
+# Source schema helpers
+#######################################################################
+
+#----rename_input_vars()----------
+  # Rename input variables to the standardized names.
+  # INPUT(s): raw data.table, source-name list, and year
+    # The year is only used for universe files where the year is not present in the raw data
+    # Do not pass a year to the query files since they have a year column that we don't want 
+    # to overwrite
+  # OUTPUT(s): modifies match_dt by reference to create match_id, year,
+  #            match_name, match_state, match_lat, and match_lon.
+rename_input_vars <- function(
+  match_dt,
+  source_names,
+  dataset_label,
+  file_year = NULL) {
+
+  ##### Define canonical matching variable names
+    # Query files carry a source year. Universe files infer year from file name.
+  canonical_names <- c(
+    id    = "match_id",
+    year  = "year",
+    name  = "match_name",
+    state = "match_state",
+    lat   = "match_lat",
+    lon   = "match_lon"
+  )
+
+  # Checking that each name in source_names is actually present in the data.table
+  missing_cols <- setdiff(unlist(source_names, use.names = FALSE), names(match_dt))
+  if (length(missing_cols) > 0) {
+    stop(glue(
+      "Missing required columns in {dataset_label}: {paste(missing_cols, collapse = ', ')}"
+    ))
+  }
+
+  ##### Rename source variables to the names used by matching code
+  source_vec <- unlist(source_names, use.names = TRUE)
+  target_vec <- canonical_names[names(source_vec)]
+
+  setnames(
+    match_dt,
+    old = unname(source_vec),
+    new = unname(target_vec)
+  )
+
+
+  ##### Fillin in the year for the universe files
+    # This overwrites a year column when it is present.
+  if (!is.null(file_year)) {
+    match_dt[, year := file_year]
+  }
+}
 
 
 ##### Query names
@@ -27,6 +84,11 @@ clean_import_qry <- function(state, year) {
   }
 
   qry_dt <- fread(qry_file_path, na.strings = ".")
+  rename_input_vars(
+    match_dt = qry_dt,
+    source_names = param$qry_names,
+    dataset_label = "query file"
+  )
 
 
   ##### Filtering based on year and state
@@ -83,6 +145,12 @@ clean_import_univ <- function(state, year) {
 
   # Loading the input universe dataset
   univ_dt <- fread(univ_file_path, na.strings = ".")
+  rename_input_vars(
+    match_dt = univ_dt,
+    source_names = param$univ_names,
+    dataset_label = glue("universe file for year {year}"),
+    file_year = year
+  )
 
 
   ##### Filtering based on year and state
