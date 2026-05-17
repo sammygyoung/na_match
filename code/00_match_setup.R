@@ -7,7 +7,8 @@
 #   
 # Arguments:
 #   config_file_name: Name of config file in code/configs/ (optional)
-#   If provided, should not include the .R extension.#######################################################################
+#   If provided, should not include the .R extension.
+#######################################################################
 
 
 

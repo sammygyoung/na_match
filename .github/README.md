@@ -18,16 +18,18 @@ code/
 └── 00_match_setup.R
 ```
 
-File names are set in the configuration file (`code/configs/`).
+File names and input variable names are set in the configuration file (`code/configs/`).
 
 ## Required Input Data Structure
 
-Both query and universe files must be CSVs structured as follows:
+Both query and universe files must be CSVs with the variables listed below. The raw
+variable names do not need to match the names in this table. Instead, specify the
+raw names in the configuration file with `param$qry_names` and `param$univ_names`.
 
 | Column | Description |
 |--------|-------------|
-| `{id_var}` | Unique observation ID. Variable name is set in the config via `param$qry_id` and `param$univ_id`. |
-| `year` | Year of the observation. |
+| `id` | Unique observation ID. Specify separately for query and universe files. |
+| `year` | Year of the query observation. Required for query files only; universe years are inferred from the `YYYY` in each universe file name. |
 | `match_name` | Firm/establishment name to match on. |
 | `match_state` | Two-letter state abbreviation (e.g., `NY`, `CA`). Used to partition matching by state. |
 | `match_lat` | Latitude (decimal degrees). |

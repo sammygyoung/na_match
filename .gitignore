@@ -2,6 +2,7 @@
 data/output
 data/testing/
 code/testing/
+to_dos.md
 
 # R related files
 .Rhistory
