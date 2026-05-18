@@ -52,4 +52,6 @@ See the config file for details on the matching parameters (e.g., year ranges, w
 
 See the tex document in references for a description of the algorithm (same as the description in the appendix of our paper. 
 
+## Required R Packages
 
+The matching pipeline assumes these R packages are already installed: `here`, `parallelly`, `fastmatch`, `stringr`, `stringdist`, `Matrix`, `future`, `future.apply`, `futurize`, `data.table`, and `glue`.
