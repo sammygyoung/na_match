@@ -10,51 +10,21 @@
 #   If provided, should not include the .R extension.
 #######################################################################
 
-
-
-
-#######################################################################
-# Packages
-#######################################################################
 # Clear any existing data
 rm(list = ls())
-
-
-##### Loading packages
-packages_vector <- c(
-  "fastmatch",
-  "stringr",
-  "stringdist",
-  "Matrix",
-  "future",
-  "future.apply",
-  "futurize",
-  "data.table",
-  "glue",
-  "here"
-)
-
-# Install missing packages
-new_packages <- packages_vector[
-                !(packages_vector %in% installed.packages()[, "Package"])]
-
-if (length(new_packages)) {
-  install.packages(new_packages, repos = "http://cran.us.r-project.org")
-}
-
-# Load all packages
-lapply(packages_vector, library, character.only = TRUE)
-rm(new_packages)
-
-
 
 
 #######################################################################
 # Load Matching Configuration File
   # Input matching files + matching parameters
   # The name of the configuration file can be passed as a command line argument or 
-  # defined directly. When passed as a command line argument, don't include .R. 
+  # defined directly.
 #######################################################################
+
+##### Loading here first. For the other packages, we want to set the number of threads
+    # for native parallelism before loading them. But, we need here to load the config file.  
+library(here)
+
 
 # Get config file from command line argument, or use default
 args <- commandArgs(trailingOnly = TRUE)
@@ -69,11 +39,82 @@ config_path <- file.path(here(), "code", "configs", config_file)
 
 # Verify config file exists
 if (!file.exists(config_path)) {
-  stop(glue("Config file not found: {config_path}"))
+  stop(paste0("Config file not found: ", config_path))
 }
 
-cat(glue("Loading configuration from: {config_file}"), "\n\n")
+cat(paste0("Loading configuration from: ", config_file), "\n\n")
 source(config_path)
+
+
+#######################################################################
+# Setup Core and Thread Counts
+  # Native package thread defaults must be set before package loading.
+#######################################################################
+
+##### Detecting scheduler-aware available cores before loading future
+avail_cores <- as.integer(parallelly::availableCores())
+
+##### Setting the number of future workers based on param$numCores
+if (identical(param$numCores, "all")) {
+  set_cores <- avail_cores
+} else {
+  set_cores <- as.integer(param$numCores)
+}
+
+if (length(set_cores) != 1L || is.na(set_cores) || set_cores < 1L) {
+  stop("param$numCores must be 'all' or a positive integer.")
+}
+
+if (set_cores > avail_cores) {
+  stop(paste0(
+    "Requested ", set_cores, " cores, but only ", avail_cores,
+    " are available."
+  ))
+}
+
+##### Limiting native package threads inside parallel future workers
+  # Sequential runs leave one core for the operating system and give the
+  # remaining cores to threaded packages.
+if (set_cores > 1L) {
+  package_cores <- 1L
+} else {
+  package_cores <- max(1L, avail_cores - 1L)
+}
+
+Sys.setenv(
+  OMP_NUM_THREADS = as.character(package_cores),
+  OPENBLAS_NUM_THREADS = as.character(package_cores),
+  MKL_NUM_THREADS = as.character(package_cores),
+  BLIS_NUM_THREADS = as.character(package_cores),
+  RCPP_PARALLEL_NUM_THREADS = as.character(package_cores),
+  R_DATATABLE_NUM_THREADS = as.character(package_cores)
+)
+
+options(sd_num_thread = package_cores)
+
+
+#######################################################################
+# Packages
+#######################################################################
+
+##### Loading packages
+packages_vector <- c(
+  "fastmatch",
+  "stringr",
+  "stringdist",
+  "Matrix",
+  "future",
+  "future.apply",
+  "futurize",
+  "data.table",
+  "glue"
+)
+
+# Load all packages
+invisible(lapply(packages_vector, library, character.only = TRUE))
+
+# Re-assert data.table threads after load because it applies its own defaults.
+setDTthreads(package_cores)
 
 
 
@@ -192,33 +233,13 @@ cat("========================================", "\n\n")
 # Setup Parallel Processing (future framework)
 #######################################################################
 
-# Available cores
-avail_cores <- availableCores()
-cat(glue("Available cores: {avail_cores}"), "\n")
-
-# Setting the number of cores based on param$numCores
-if (param$numCores == "all") {
-  set_cores <- avail_cores
-} else {
-  set_cores <- param$numCores
-}
-
-
 # Setting up the future plan for parallelization
-if (set_cores > 1) {
-
-  # Stopping when the requested number of cores exceeds available cores
-  if (set_cores > avail_cores) {
-    stop(glue("Requested {set_cores} cores, but only {avail_cores} are available."), "\n")
-  }
+if (set_cores > 1L) {
 
   # Close any lingering parallel sessions from a previous run
   plan(sequential)
 
   plan(multisession, workers = set_cores)
-
-  # Setting data.table threads to 1 to avoid conflicts with future parallelization
-  setDTthreads(1L)
 
   cat(glue("Requested cores: {set_cores}"), "\n\n")
 
