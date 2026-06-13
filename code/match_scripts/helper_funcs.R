@@ -16,17 +16,21 @@ print_step_message <- function(message, time = Sys.time()) {
 
 
 #----clean_name()----------
+  # Standardize firm names before matching.
+  # INPUT(s): character vector of raw names.
+  # OUTPUT(s): character vector with punctuation removed, accents transliterated,
+  #            repeated spaces collapsed, and leading initials joined.
 clean_name <- function(names_in) {
-  # take a vector of strings, apply any relevant cleaning criteria
 
-  # drop symbols
+  ##### Standardize punctuation, accents, and spaces
   names_in <- str_replace_all(names_in, "[[:punct:]]", "")
-  
-  # standardize special characters
   names_in <- iconv(names_in, from = "UTF-8", to = "ASCII//TRANSLIT")
+  names_in <- str_replace_all(names_in, "[[:space:]]+", " ")
 
-  # combine multiple spaces
-  names_in <- str_replace_all(names_in, "[[:space:]]+", " ")  
+  ##### Join separated leading initials
+    # Example: "A B C Trucking" -> "ABC Trucking"
+  names_in <- str_replace_all(names_in, "^([a-zA-Z0-9])[ ]([a-zA-Z0-9])[ ]([a-zA-Z0-9])[ ]", "\\1\\2\\3 ")
+  names_in <- str_replace_all(names_in, "^([a-zA-Z0-9])[ ]([a-zA-Z0-9])[ ]", "\\1\\2 ")
 }
 
 

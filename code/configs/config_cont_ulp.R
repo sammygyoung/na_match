@@ -148,10 +148,10 @@ param$univ_names <- list(
 )
 
 # Number of cores to use for parallel processing
-  # Option 1: set to 'all' to use all available cores
-  # Option 2: set to a specific number of cores
-    # Setting numCores to 1 will run the code sequentially -> easier to debug
-param$numCores <- "all"
+  # Option 1: set to "one" to run sequentially -> easier to debug
+  # Option 2: set to "half" to use half of available cores
+  # Option 3: set to "all" to use all available cores
+param$numCores <- "one"
 
 # Scheduling for parallel tasks
   # Passed to futurize()

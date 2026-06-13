@@ -22,7 +22,7 @@ rm(list = ls())
 #######################################################################
 
 ##### Loading here first. For the other packages, we want to set the number of threads
-    # for native parallelism before loading them. But, we need here to load the config file.  
+    # for native parallelism before loading them. But, we need here to load the config file.
 library(here)
 
 
@@ -51,25 +51,24 @@ source(config_path)
   # Native package thread defaults must be set before package loading.
 #######################################################################
 
-##### Detecting scheduler-aware available cores before loading future
-avail_cores <- as.integer(parallelly::availableCores())
+##### Loading future first so we can size the worker pool
+suppressPackageStartupMessages(library(future))
+
+##### Detecting available cores using future's availableCores()
+total_cores <- as.integer(availableCores())
+available_cores <- max(1L, total_cores)
 
 ##### Setting the number of future workers based on param$numCores
-if (identical(param$numCores, "all")) {
-  set_cores <- avail_cores
+if (length(param$numCores) != 1L || !(param$numCores %in% c("one", "half", "all"))) {
+  stop("param$numCores must be one of 'one', 'half', or 'all'.")
+}
+
+if (identical(param$numCores, "one")) {
+  set_cores <- 1L
+} else if (identical(param$numCores, "half")) {
+  set_cores <- max(1L, floor(available_cores / 2L))
 } else {
-  set_cores <- as.integer(param$numCores)
-}
-
-if (length(set_cores) != 1L || is.na(set_cores) || set_cores < 1L) {
-  stop("param$numCores must be 'all' or a positive integer.")
-}
-
-if (set_cores > avail_cores) {
-  stop(paste0(
-    "Requested ", set_cores, " cores, but only ", avail_cores,
-    " are available."
-  ))
+  set_cores <- available_cores
 }
 
 ##### Limiting native package threads inside parallel future workers
@@ -78,7 +77,7 @@ if (set_cores > avail_cores) {
 if (set_cores > 1L) {
   package_cores <- 1L
 } else {
-  package_cores <- max(1L, avail_cores - 1L)
+  package_cores <- max(1L, available_cores - 1L)
 }
 
 Sys.setenv(
