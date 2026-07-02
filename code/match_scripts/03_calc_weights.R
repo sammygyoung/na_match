@@ -81,7 +81,7 @@ unique_weights <- function(word_dt, idf_dt, orig_names) {
 
 
 #######################################################################
-# Wrapper function for running from 01_run_all.R
+# Wrapper function for running from 00_run_all.R
 #######################################################################
 calc_weights <- function(st) {
 

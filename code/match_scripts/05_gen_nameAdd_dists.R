@@ -6,19 +6,25 @@
 
 gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
 
+  ##### List to track the run-time of each step
+    # Started before the imports so the load time includes them
+  t0 <- Sys.time()
+  match_step_times <- list()
+
+
   #######################################################################
   # Checking for non-empty query and universe data -> exiting if empty
   #######################################################################
 
 
   ##### Loading the query and universe datasets
-  qry_dt <- clean_import_qry(st, qry_yr)
-  univ_dt <- clean_import_univ(st, univ_yr)
+  qry_dt <- load_qry_slice(st, qry_yr)
+  univ_dt <- load_univ_slice(st, univ_yr)
 
 
   ##### Check if both datasets are valid
-  qry_valid <- !is.null(qry_dt) && nrow(qry_dt) > 0
-  univ_valid <- !is.null(univ_dt) && nrow(univ_dt) > 0
+  qry_valid <- nrow(qry_dt) > 0
+  univ_valid <- nrow(univ_dt) > 0
 
   if (!qry_valid) {
     warning(glue("SKIPPING: No valid query data for year {qry_yr} in state {st}"), "\n")
@@ -31,11 +37,6 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
 
   ##### Running matching only if both datasets are valid
   if (qry_valid && univ_valid) {
-
-
-    ##### List to track the run-time of each step
-    t0 <- Sys.time()
-    match_step_times <- list()
 
 
     #######################################################################

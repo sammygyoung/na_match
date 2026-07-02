@@ -163,10 +163,13 @@ param$scheduling <- TRUE
 
 
 #######################################################################
-# Run Flags (correspond to the blocks in 01_run_all.R)
+# Run Flags (correspond to the blocks in 00_run_all.R)
 #######################################################################
 run_flags <- list()
 
+# partition_inputs: 1 = delete and rebuild the cleaned input slices from
+  # the raw files; 0 = reuse the existing slices (errors if they don't exist)
+run_flags$partition_inputs <- 1
 run_flags$calc_IDF      <- 1
 run_flags$calc_weights  <- 1
 run_flags$run_matches   <- 1
