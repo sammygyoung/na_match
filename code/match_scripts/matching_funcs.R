@@ -347,7 +347,6 @@ get_top_matches <- function(
   
   ##### Preliminaries 
   n_qry  <- nrow(qry_dt)
-  n_univ <- nrow(univ_dt)
   
   name        <- matrix(NA,  n_qry, n_matches)
   score       <- matrix(NaN, n_qry, n_matches)
@@ -373,8 +372,10 @@ get_top_matches <- function(
     )
 
     # Dropping rows with score == 0 + sorting based on score
+    # Ties break on ascending universe ID (then name, in case of duplicate
+    # IDs) so the kept matches do not depend on the universe file sort order
     out_list <- out_list[score != 0]
-    setorder(out_list, -score)
+    setorder(out_list, -score, univ_id_col, name)
 
 
     # Keeping the top n_matches if they have non-zero scores

@@ -1,7 +1,8 @@
-# Ignore all files in the data/output directory + the code/testing directory
+# Ignore generated data and local testing/validation directories
 data/output
 data/testing/
 code/testing/
+code/validation/
 to_dos.md
 
 # R related files

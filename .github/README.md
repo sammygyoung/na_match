@@ -47,7 +47,9 @@ Any additional columns in the query file are preserved and appended to the outpu
    Via the command line, the argument is the config file name without the `.R` extension. This allows you to run multiple configurations with a single bash file. 
 3. Output is written to `data/output/{out_name}/matches/` as CSVs, one per state × beta × lag/lead combination.
 
-Before any matching, a partition step reads each raw input CSV once and caches cleaned per-state-year slices under `data/output/{out_name}/intermediate/cleaned_inputs/`; all later steps read these slices instead of re-parsing the national files. Set `run_flags$partition_inputs` to 1 to delete and rebuild the slices (do this whenever the raw files, input variable names, or name-cleaning rules change) or to 0 to reuse the existing slices.
+Before any matching, a partition step reads each raw input CSV once and caches cleaned per-state-year slices under `data/output/{out_name}/intermediate/cleaned_inputs/`; all later steps read these slices instead of re-parsing the national files. Set `run_flags$partition_inputs` to 1 to delete and rebuild the slices (do this whenever the raw files, input variable names, or name-cleaning rules change) or to 0 to trust and reuse an existing nonempty slice directory.
+
+`param$parallel_states` selects whether matching parallelizes year tasks within each state (`0`) or states with serial year tasks inside each worker (`1`). `param$keep_int_files` controls post-merge retention: `"all"`, `"weights"`, or `"none"`. The merge step logs missing annual files and combines the files that are available; cleanup runs afterward when requested.
 
 ## Matching parameters
 See the config file for details on the matching parameters (e.g., year ranges, whether to parallelize, how many matches to save, etc.). 

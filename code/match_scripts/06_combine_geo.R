@@ -4,7 +4,7 @@
 
 combine_geo <- function(st) {
 
-  #### Generate match tasks for consistent file naming
+  ##### Generating match tasks for consistent file naming
   match_tasks <- gen_match_tasks(param$match_yr_st, param$match_yr_end, param$lags_leads)
 
   # looping through the weight placed on distance
@@ -20,7 +20,6 @@ combine_geo <- function(st) {
     # Loop through all match tasks
     for (i in seq_along(match_tasks$qry_yrs)) {
       qry_yr <- match_tasks$qry_yrs[i]
-      univ_yr <- match_tasks$univ_yrs[i]
       save_label <- match_tasks$labels[i]
 
       filename <- glue("{files$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds")
@@ -30,7 +29,7 @@ combine_geo <- function(st) {
 
       # Collecting file paths
       if (file.exists(epath)) {
-        files_by_label[[save_label]] <- c(files_by_label[[save_label]], epath)    
+        files_by_label[[save_label]] <- c(files_by_label[[save_label]], epath)
       } else {
         cat(glue("Match file missing {filename}"), "\n")
       }

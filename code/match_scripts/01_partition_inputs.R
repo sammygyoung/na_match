@@ -16,6 +16,21 @@
 # Per-file partition tasks (parallelized with futurize in 00_run_all.R)
 #######################################################################
 
+#----validate_input_ids()----------
+  # Enforce the documented unique, nonmissing input-ID contract.
+  # INPUT(s): renamed national data.table and a dataset label for errors.
+  # OUTPUT(s): invisible NULL; stops before writing invalid slices.
+validate_input_ids <- function(match_dt, dataset_label) {
+
+  if (anyNA(match_dt$match_id)) {
+    stop(glue("Missing match IDs in {dataset_label}."))
+  }
+  if (anyDuplicated(match_dt$match_id)) {
+    stop(glue("Duplicate match IDs in {dataset_label}."))
+  }
+  invisible(NULL)
+}
+
 #----write_state_year_slices()----------
   # Clean the names on a renamed national table and write one RDS slice per
   # (year, state) pair present in the data.
@@ -65,6 +80,7 @@ partition_univ_year <- function(yr) {
     dataset_label = glue("universe file for year {yr}"),
     file_year = yr
   )
+  validate_input_ids(univ_dt, glue("universe file for year {yr}"))
   write_state_year_slices(univ_dt, files$clean_univ)
 }
 
@@ -87,5 +103,6 @@ partition_qry <- function() {
     source_names = param$qry_names,
     dataset_label = "query file"
   )
+  validate_input_ids(qry_dt, "query file")
   write_state_year_slices(qry_dt, files$clean_qry)
 }

@@ -1,7 +1,7 @@
 #######################################################################
 # Generate soft TF-IDF and geographic distances, then create matches
 # Input: st, qry_yr, univ_yr, save_label (from coordinator)
-# Output: name_geo_scores intermediate file and final match files for all betas
+# Output: annual top-match files for all betas
 #######################################################################
 
 gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
@@ -133,14 +133,6 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
       )
     rm(skip_mat)
     match_step_times$soft_tfidf <- Sys.time() - t0
-
-
-    ##### Save intermediate results
-    name_geo_scores <- list(
-      geo_dists = geo_dists,
-      tfidf_scores = tfidf_scores
-    )
-    saveRDS(name_geo_scores, file.path(path$out_soft_geo, glue("{files$dists}{st}_{qry_yr}{save_label}.rds")))
 
 
     #######################################################################

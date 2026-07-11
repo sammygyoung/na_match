@@ -104,12 +104,26 @@ if (run_flags$run_matches == 1) {
   # Separate global variables to keep inside the below loop for futurize()
   global_vars_coord <- ls()
 
-  # Looping through each state + parallelizing all the separate combinations within state
-  for (st in param$st_list) {
-    print_step_message(glue("Matching state: {st}"))
+  ##### Two parallelization layouts (param$parallel_states)
+    # 1 = one parallel task per state; each worker runs its year tasks serially
+    # 0 = loop through states serially + parallelize the year tasks within each state
+  if (param$parallel_states == 1) {
 
-    # Run the coordinated matching for this state
-    coord_matches(st)
+    # coord_matches() references global_vars_coord by name inside each worker,
+    # so the snapshot itself is exported along with its contents.
+    lapply(param$st_list, coord_matches, parallel_tasks = FALSE) |>
+      futurize(scheduling = param$scheduling,
+               globals = c(global_vars_coord, "global_vars_coord"),
+               packages = packages_vector)
+
+  } else {
+
+    for (st in param$st_list) {
+      print_step_message(glue("Matching state: {st}"))
+
+      # Run the coordinated matching for this state
+      coord_matches(st)
+    }
   }
 
   # Removing all variables except those defined in the shell file
@@ -142,6 +156,37 @@ if (run_flags$merge_matches == 1) {
   rm(list = setdiff(ls(), keep_vars))
 
   step_times$Merge <- Sys.time() - t0
+}
+
+
+
+
+#######################################################################
+# Cleanup: dropping intermediate files per param$keep_int_files
+#######################################################################
+
+# Cleanup runs after the merge step when intermediate retention is disabled.
+if (run_flags$merge_matches == 1 && param$keep_int_files != "all") {
+  t0 <- Sys.time()
+  print_step_message("Starting Intermediate File Cleanup", t0)
+
+  ##### Directories to drop
+    # 'none' drops the whole intermediate tree; 'weights' keeps weights/
+  if (param$keep_int_files == "none") {
+    drop_dirs <- path$out_intermediate
+  } else {
+    intermediate_dirs <- list.dirs(path$out_intermediate, recursive = FALSE, full.names = TRUE)
+    drop_dirs <- setdiff(
+      normalizePath(intermediate_dirs, winslash = "/", mustWork = FALSE),
+      normalizePath(path$out_weights, winslash = "/", mustWork = FALSE)
+    )
+  }
+  unlink(drop_dirs, recursive = TRUE)
+
+  # Removing all variables except those defined in the shell file
+  rm(list = setdiff(ls(), keep_vars))
+
+  step_times$Cleanup <- Sys.time() - t0
 }
 
 

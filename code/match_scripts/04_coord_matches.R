@@ -66,14 +66,7 @@ run_match_task <- function(i, st, match_tasks) {
   cat(glue("Start Time: {start_time}"), "\n")
   cat("====================", "\n\n")
 
-  # Delete existing files to ensure clean processing
-  soft_geo_file <- file.path(path$out_soft_geo, glue("{files$dists}{st}_{qry_yr}{save_label}.rds"))
-  if (file.exists(soft_geo_file)) {
-    unlink(soft_geo_file)
-    cat(glue("Deleted existing soft_geo file: {basename(soft_geo_file)}"), "\n")
-  }
-
-  # Delete existing match files for all betas
+  # Delete existing match files for all betas to ensure clean processing
   for (beta in param$beta_list) {
     beta_scale <- beta * 100
     match_file <- file.path(path$out_ann_matches, glue("{files$top_match_ann}{st}_{qry_yr}_beta{beta_scale}{save_label}.rds"))
@@ -96,16 +89,20 @@ run_match_task <- function(i, st, match_tasks) {
 
 
 #######################################################################
-# coord_matches(): Wrapper that generates tasks and parallelizes them
+# coord_matches(): Wrapper that generates and runs a state's tasks
 #######################################################################
-coord_matches <- function(st) {
+coord_matches <- function(st, parallel_tasks = TRUE) {
 
   match_tasks <- gen_valid_match_tasks(st)
 
-  lapply(seq_along(match_tasks$qry_yrs), run_match_task, st = st, match_tasks = match_tasks) |>
-    futurize(scheduling = param$scheduling,
-             globals = global_vars_coord,
-             packages = packages_vector)
+  if (parallel_tasks) {
+    lapply(seq_along(match_tasks$qry_yrs), run_match_task, st = st, match_tasks = match_tasks) |>
+      futurize(scheduling = param$scheduling,
+               globals = global_vars_coord,
+               packages = packages_vector)
+  } else {
+    lapply(seq_along(match_tasks$qry_yrs), run_match_task, st = st, match_tasks = match_tasks)
+  }
 
   cat(glue("Completed all matching tasks for state {st}"), "\n")
 }
