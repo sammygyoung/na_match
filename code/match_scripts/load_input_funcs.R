@@ -1,11 +1,13 @@
 #######################################################################
-# Defines functions that load and standardize raw matching CSV files.
+# Defines functions that load the cleaned matching input slices.
 #
-# clean_import_qry() and clean_import_univ() do the following:
-  # 1. Load the input dataset.
-  # 2. Rename custom source variables to the standardized names.
-  # 3. Filter the dataset based on year and state.
-  # 4. Return a data.table with the original data + a cleaned name variable.
+# load_qry_slice() and load_univ_slice() read the per-state-year slices
+# written by the partition step (01_partition_inputs.R) and return a
+# data.table with the original data + a cleaned name variable, identical
+# to what filtering and cleaning the raw national CSVs would produce.
+#
+# rename_input_vars() renames custom source variables to the standardized
+# names; it is used by the partition pass.
 #
 # gen_sep_names() does the following:
   # 1. Loads all cleaned names for a state + year list.
@@ -69,62 +71,60 @@ rename_input_vars <- function(
 }
 
 
-##### Query names
-clean_import_qry <- function(state, year) {
+#----read_clean_slices()----------
+  # Read cleaned input slices written by the partition step.
+  # INPUT(s): slice file-name prefix (files$clean_qry or files$clean_univ),
+  #           year and state ("all" expands to every value present).
+  # OUTPUT(s): data.table of the matching slices (all raw columns +
+  #            cleaned_name); the usual empty structure when none exist.
+  # NOTE: per-state-year reads return the exact raw-file row order. For
+  #       "all" reads the rows come back grouped by slice file instead --
+  #       consumed only by the step 1/2 name collection (gen_sep_names ->
+  #       unique()), where row order does not affect the saved outputs.
+read_clean_slices <- function(file_prefix, year, state) {
 
-  cat(glue("Loading query data for {state} for year {year}"), "\n")  # Loading the input query dataset
-
-  # Check if query file exists before attempting to load
-  qry_file_path <- file.path(path$in_query, glue("{files$qry_file}.csv"))
-
-  if (!file.exists(qry_file_path)) {
-    warning(glue("The query file for year {year} and state {state} does not exist: {qry_file_path}"))
-    qry_dt <- data.table(cleaned_name = character(0))
-    return(qry_dt)
+  # Guard against a run where the partition step never built any slices
+  if (length(list.files(path$out_clean_inputs)) == 0) {
+    stop("Cleaned input slices not found. Run with run_flags$partition_inputs <- 1 to build them.")
   }
 
-  qry_dt <- fread(qry_file_path, na.strings = ".")
-  rename_input_vars(
-    match_dt = qry_dt,
-    source_names = param$qry_names,
-    dataset_label = "query file"
-  )
-
-
-  ##### Filtering based on year and state
-  # Defining a new year variable to avoid confusion with the column name
-  year_input <- year
-  
-  if (year != "all") {
-    qry_dt <- qry_dt[year == year_input, ]
-  }
-  
-  if (state != "all") {
-    qry_dt <- qry_dt[match_state == state, ]
-  }
-
-
-  ##### Cleans the names + filters empty names 
-  if (nrow(qry_dt) > 0) {
-
-    # Adding a cleaned name column to the data.table
-    qry_dt[, cleaned_name := clean_name(match_name)]
-
-    # Dropping rows where all entries are NA or empty
-    qry_dt <- qry_dt[!is.na(cleaned_name) & cleaned_name != "", ]
-
+  ##### Resolving the slice files
+    # A missing slice for a valid partition means no data for that
+    # state-year (empty slices are never written).
+  if (year != "all" && state != "all") {
+    slice_files <- file.path(path$out_clean_inputs, glue("{file_prefix}{year}_{state}.rds"))
+    slice_files <- slice_files[file.exists(slice_files)]
   } else {
-    qry_dt <- data.table(cleaned_name = character(0))
+    year_pat  <- if (year == "all") "[0-9]+" else year
+    state_pat <- if (state == "all") ".*" else state
+    slice_files <- list.files(
+      path$out_clean_inputs,
+      pattern = glue("^{file_prefix}{year_pat}_{state_pat}\\.rds$"),
+      full.names = TRUE
+    )
   }
 
-  
-  ##### Returning the query data.table
-  qry_dt
+  ##### Reading + stacking the slices
+  if (length(slice_files) == 0) {
+    return(data.table(cleaned_name = character(0)))
+  }
+
+  slice_list <- lapply(slice_files, readRDS)
+  rbindlist(slice_list, use.names = TRUE)
+}
+
+
+##### Query names
+load_qry_slice <- function(state, year) {
+
+  cat(glue("Loading query data for {state} for year {year}"), "\n")
+
+  read_clean_slices(files$clean_qry, year = year, state = state)
 }
 
 
 ##### Universe names
-clean_import_univ <- function(state, year) {
+load_univ_slice <- function(state, year) {
 
   cat(glue("Loading universe data for {state} for year {year}"), "\n")
 
@@ -133,47 +133,7 @@ clean_import_univ <- function(state, year) {
     stop("Cannot load all universe data with the all option")
   }
 
-  # Check if universe file exists before attempting to load
-  univ_file_path <- file.path(path$in_univ, glue("{files$univ_name}{year}.csv"))
-  if (!file.exists(univ_file_path)) {
-    warning(glue("The universe file for year {year} and state {state} does not exist: {univ_file_path}"))
-
-    # Return empty structure consistent with the case when nrow(univ_dt) == 0
-    univ_dt <- data.table(cleaned_name = character(0))
-    return(univ_dt)
-  }
-
-  # Loading the input universe dataset
-  univ_dt <- fread(univ_file_path, na.strings = ".")
-  rename_input_vars(
-    match_dt = univ_dt,
-    source_names = param$univ_names,
-    dataset_label = glue("universe file for year {year}"),
-    file_year = year
-  )
-
-
-  ##### Filtering based on year and state
-  if (state != "all") {
-    univ_dt <- univ_dt[match_state == state, ]
-  }
-
-
-  ##### Cleans the names + filters empty names 
-  if (nrow(univ_dt) > 0) {
-
-    # Adding a cleaned name column to the data.table
-    univ_dt[, cleaned_name := clean_name(match_name)]
-
-    # Dropping rows where all entries are NA or empty
-    univ_dt <- univ_dt[!is.na(cleaned_name) & cleaned_name != "", ]
-
-  } else {
-    univ_dt <- data.table(cleaned_name = character(0))
-  }
-  
-  ##### Returning the universe data.table
-  univ_dt
+  read_clean_slices(files$clean_univ, year = year, state = state)
 }
 
 
@@ -200,7 +160,7 @@ gen_sep_names <- function(
   if (datasets != "univ") {
     qry_name_list <- lapply( 
       year_list, 
-      function(y) clean_import_qry(state = state, year = y)[, .(cleaned_name)]
+      function(y) load_qry_slice(state = state, year = y)[, .(cleaned_name)]
     )
   } else {
     qry_name_list = list()
@@ -210,7 +170,7 @@ gen_sep_names <- function(
   if (datasets != "qry") {
     univ_name_list <- lapply( 
       year_list, 
-      function(y) clean_import_univ(state = state, year = y)[, .(cleaned_name)]
+      function(y) load_univ_slice(state = state, year = y)[, .(cleaned_name)]
     )
   } else {
     univ_name_list <- list()

@@ -74,7 +74,7 @@ load_calc_idf <- function(state) {
 
 
 #######################################################################
-# Wrapper function for running from 01_run_all.R
+# Wrapper function for running from 00_run_all.R
 #######################################################################
 calc_IDF <- function(state) {
   load_calc_idf(state)

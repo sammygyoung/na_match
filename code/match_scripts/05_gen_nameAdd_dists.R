@@ -1,10 +1,16 @@
 #######################################################################
 # Generate soft TF-IDF and geographic distances, then create matches
 # Input: st, qry_yr, univ_yr, save_label (from coordinator)
-# Output: name_geo_scores intermediate file and final match files for all betas
+# Output: annual top-match files for all betas
 #######################################################################
 
 gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
+
+  ##### List to track the run-time of each step
+    # Started before the imports so the load time includes them
+  t0 <- Sys.time()
+  match_step_times <- list()
+
 
   #######################################################################
   # Checking for non-empty query and universe data -> exiting if empty
@@ -12,13 +18,13 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
 
 
   ##### Loading the query and universe datasets
-  qry_dt <- clean_import_qry(st, qry_yr)
-  univ_dt <- clean_import_univ(st, univ_yr)
+  qry_dt <- load_qry_slice(st, qry_yr)
+  univ_dt <- load_univ_slice(st, univ_yr)
 
 
   ##### Check if both datasets are valid
-  qry_valid <- !is.null(qry_dt) && nrow(qry_dt) > 0
-  univ_valid <- !is.null(univ_dt) && nrow(univ_dt) > 0
+  qry_valid <- nrow(qry_dt) > 0
+  univ_valid <- nrow(univ_dt) > 0
 
   if (!qry_valid) {
     warning(glue("SKIPPING: No valid query data for year {qry_yr} in state {st}"), "\n")
@@ -31,11 +37,6 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
 
   ##### Running matching only if both datasets are valid
   if (qry_valid && univ_valid) {
-
-
-    ##### List to track the run-time of each step
-    t0 <- Sys.time()
-    match_step_times <- list()
 
 
     #######################################################################
@@ -132,14 +133,6 @@ gen_nameAdd_dists <- function(st, qry_yr, univ_yr, save_label) {
       )
     rm(skip_mat)
     match_step_times$soft_tfidf <- Sys.time() - t0
-
-
-    ##### Save intermediate results
-    name_geo_scores <- list(
-      geo_dists = geo_dists,
-      tfidf_scores = tfidf_scores
-    )
-    saveRDS(name_geo_scores, file.path(path$out_soft_geo, glue("{files$dists}{st}_{qry_yr}{save_label}.rds")))
 
 
     #######################################################################

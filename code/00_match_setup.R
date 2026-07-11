@@ -63,6 +63,18 @@ if (length(param$numCores) != 1L || !(param$numCores %in% c("one", "half", "all"
   stop("param$numCores must be one of 'one', 'half', or 'all'.")
 }
 
+##### Validating the step-4 layout and intermediate-file retention options
+  # Defaults preserve the behavior of configs that predate these parameters
+if (is.null(param$parallel_states)) param$parallel_states <- 0
+if (length(param$parallel_states) != 1L || !(param$parallel_states %in% c(0, 1))) {
+  stop("param$parallel_states must be 0 or 1.")
+}
+
+if (is.null(param$keep_int_files)) param$keep_int_files <- "all"
+if (length(param$keep_int_files) != 1L || !(param$keep_int_files %in% c("all", "none", "weights"))) {
+  stop("param$keep_int_files must be one of 'all', 'none', or 'weights'.")
+}
+
 if (identical(param$numCores, "one")) {
   set_cores <- 1L
 } else if (identical(param$numCores, "half")) {
@@ -121,10 +133,10 @@ setDTthreads(package_cores)
 #######################################################################
 # Setup Output Directory Structure
 # data/output/
-# └── {out_name}/                       
+# └── {out_name}/
 #     ├── intermediate/                 # Intermediate processing files
+#     │   ├── cleaned_inputs/           # Cleaned per-state-year input slices
 #     │   ├── weights/                  # IDF and weight files
-#     │   ├── name_geo_dists/           # Name and geographic distance matrices
 #     │   └── ann_matches/              # Annual top matches
 #     ├── logs/                         # Log files from matching runs
 #     └── matches/                      # Final match results
@@ -139,8 +151,8 @@ path$out_logs         <- file.path(path$out_base, "logs")
 path$out_matches      <- file.path(path$out_base, "matches")
 
 # Intermediate subdirectories (under intermediate/)
+path$out_clean_inputs <- file.path(path$out_intermediate, "cleaned_inputs") # Cleaned per-state-year input slices
 path$out_weights      <- file.path(path$out_intermediate, "weights")        # IDF and weight files
-path$out_soft_geo     <- file.path(path$out_intermediate, "name_geo_dists") # Name and geographic distance matrices
 path$out_ann_matches  <- file.path(path$out_intermediate, "ann_matches")    # Annual top matches
 
 
@@ -150,8 +162,8 @@ new_dirs <- c(
   path$out_intermediate,
   path$out_logs,
   path$out_matches,
+  path$out_clean_inputs,
   path$out_weights,
-  path$out_soft_geo,
   path$out_ann_matches
 )
 lapply(new_dirs, dir.create, showWarnings = FALSE, recursive = TRUE)
@@ -165,9 +177,12 @@ rm(new_dirs)
 #######################################################################
 
 # Names for the output files nameST_YYYY_betaBETA
-files$dists         <- "name_geo_dists_"     # Name and geographic distance matrices for each year
 files$top_match_ann <- "top_matches_annual_" # Annual top matches
 files$final_matches <- "top_matches_all_"    # All matches for a state pooled together
+
+# File names of the cleaned input slices (sliceYYYY_ST)
+files$clean_qry  <- "qry_clean_"
+files$clean_univ <- "univ_clean_"
 
 # File names of the different weight types
 files$idf          <- "idf_"
@@ -185,7 +200,8 @@ files$univ_weights <- "univ_weights_"
 prog <- list()
 
 # Main program files
-prog$run_all       <- file.path(path$prog, "01_run_all.R")
+prog$run_all       <- file.path(path$prog, "00_run_all.R")
+prog$partition     <- file.path(path$prog, "01_partition_inputs.R")
 prog$calc_IDF      <- file.path(path$prog, "02_calc_IDF.R")
 prog$calc_weights  <- file.path(path$prog, "03_calc_weights.R")
 prog$coord_matches <- file.path(path$prog, "04_coord_matches.R")
@@ -193,7 +209,7 @@ prog$gen_dist      <- file.path(path$prog, "05_gen_nameAdd_dists.R")
 prog$comb_geo      <- file.path(path$prog, "06_combine_geo.R")
 
 # Supporting program files
-prog$import_funcs  <- file.path(path$prog, "clean_import_funcs.R")
+prog$import_funcs  <- file.path(path$prog, "load_input_funcs.R")
 prog$match_funcs   <- file.path(path$prog, "matching_funcs.R")
 prog$helper_funcs  <- file.path(path$prog, "helper_funcs.R")
 

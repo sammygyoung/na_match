@@ -160,13 +160,29 @@ param$numCores <- "one"
   # Inf will be more efficient when (1) the individual tasks take a substantial amount of time and (2) there is variability in how large the datasets are across years (these are the different tasks). Otherwise, static scheduling has less overhead.  
 param$scheduling <- TRUE
 
+##### Step 4 parallelization layout
+  # 0 = loop through states serially, parallelize the (query year x universe year) tasks within each state
+  # 1 = parallelize across states; each state's tasks run serially inside its worker
+    # Useful when matching two large lists for a single year (few tasks per state)
+param$parallel_states <- 0
+
+##### Intermediate file retention after a successful run
+  # 'all'     = keep every intermediate file (required to rerun later with run_flags set to 0)
+  # 'weights' = keep only the IDF and weight dictionaries; cleaned input slices and annual matches are deleted
+  # 'none'    = delete the entire intermediate/ directory
+  # Cleanup runs after the merge step completes
+param$keep_int_files <- "all"
+
 
 
 #######################################################################
-# Run Flags (correspond to the blocks in 01_run_all.R)
+# Run Flags (correspond to the blocks in 00_run_all.R)
 #######################################################################
 run_flags <- list()
 
+# partition_inputs: 1 = delete and rebuild the cleaned input slices from
+  # the raw files; 0 = reuse the existing slices (errors if they don't exist)
+run_flags$partition_inputs <- 1
 run_flags$calc_IDF      <- 1
 run_flags$calc_weights  <- 1
 run_flags$run_matches   <- 1
