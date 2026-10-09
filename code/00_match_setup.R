@@ -84,9 +84,11 @@ if (identical(param$numCores, "one")) {
 }
 
 ##### Limiting native package threads inside parallel future workers
-  # Sequential runs leave one core for the operating system and give the
-  # remaining cores to threaded packages.
-if (set_cores > 1L) {
+# Half-core mode leaves capacity for two package threads per worker.
+# Other parallel runs use one thread; sequential runs leave one CPU unused.
+if (identical(param$numCores, "half")) {
+  package_cores <- 2L
+} else if (set_cores > 1L) {
   package_cores <- 1L
 } else {
   package_cores <- max(1L, available_cores - 1L)
